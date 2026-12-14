@@ -189,6 +189,87 @@ body {
   transform-origin: bottom center;
 }
 
+/* 2D 照片骨架層 */
+.pet-rig {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 8px 14px rgba(55, 35, 20, 0.26));
+}
+
+.rig-part {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pet-rig.rig-idle .rig-part-torso {
+  animation: rigBreathe 3.2s ease-in-out infinite;
+}
+.pet-rig.rig-idle .rig-part-head {
+  animation: rigHeadIdle 4.4s ease-in-out infinite;
+}
+.pet-rig.rig-idle .rig-part-earL {
+  animation: rigEarL 4.4s ease-in-out infinite;
+}
+.pet-rig.rig-idle .rig-part-earR {
+  animation: rigEarR 4.4s ease-in-out infinite;
+}
+.pet-rig.rig-idle .rig-part-tail {
+  animation: rigTailIdle 1.6s ease-in-out infinite;
+}
+
+.pet-rig.rig-happy .rig-part-torso {
+  animation: rigBreathe 1.4s ease-in-out infinite;
+}
+.pet-rig.rig-happy .rig-part-head {
+  animation: rigHeadHappy 1.4s ease-in-out infinite;
+}
+.pet-rig.rig-happy .rig-part-earL {
+  animation: rigEarL 1.4s ease-in-out infinite;
+}
+.pet-rig.rig-happy .rig-part-earR {
+  animation: rigEarR 1.4s ease-in-out infinite;
+}
+.pet-rig.rig-happy .rig-part-tail {
+  animation: rigTailHappy 0.45s ease-in-out infinite;
+}
+
+@keyframes rigBreathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.018, 0.985); }
+}
+
+@keyframes rigHeadIdle {
+  0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+  50% { transform: rotate(2.5deg) translateY(1.5px); }
+}
+
+@keyframes rigHeadHappy {
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-2px); }
+}
+
+@keyframes rigEarL {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes rigEarR {
+  0%, 100% { transform: rotate(3deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+@keyframes rigTailIdle {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@keyframes rigTailHappy {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(20deg); }
+}
+
 .pet-actor.custom-sticker .pet-img {
   border-radius: 24px;
   border: 5px solid #fff;
