@@ -43,6 +43,9 @@ const gameTitleEl = document.getElementById('game-title');
 const muteBtn = document.getElementById('mute-btn');
 const muteIcon = document.getElementById('mute-icon');
 const muteLabel = document.getElementById('mute-label');
+const fullscreenBtn = document.getElementById('fullscreen-btn');
+const fullscreenIcon = document.getElementById('fullscreen-icon');
+const fullscreenLabel = document.getElementById('fullscreen-label');
 
 const memoryModal = document.getElementById('memory-modal');
 const memoryGrid = document.getElementById('memory-grid');
@@ -451,6 +454,43 @@ muteBtn.addEventListener('click', () => {
   muteIcon.textContent = nextMuted ? '🔇' : '🔊';
   muteLabel.textContent = nextMuted ? '已靜音' : '聲音開啟';
 });
+
+function syncFullscreenUi() {
+  const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  fullscreenBtn.setAttribute('aria-pressed', String(isFs));
+  fullscreenIcon.textContent = isFs ? '🗗' : '⛶';
+  fullscreenLabel.textContent = isFs ? '退出全螢幕' : '全螢幕';
+}
+
+if (fullscreenBtn) {
+  const canFullscreen = Boolean(
+    document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen
+  );
+  if (!canFullscreen) {
+    fullscreenBtn.classList.add('hidden');
+  } else {
+    fullscreenBtn.addEventListener('click', async () => {
+      soundManager.unlock();
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      try {
+        if (!isFs) {
+          const req =
+            document.documentElement.requestFullscreen ||
+            document.documentElement.webkitRequestFullscreen;
+          await req.call(document.documentElement);
+          screen.orientation?.lock?.('landscape').catch(() => {});
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          await exit.call(document);
+        }
+      } catch {
+        setSpeech('目前瀏覽器不支援自動全螢幕，可直接使用系統全螢幕或加入主畫面。');
+      }
+    });
+    document.addEventListener('fullscreenchange', syncFullscreenUi);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
+  }
+}
 
 closeMemoryBtn.addEventListener('click', () => memoryModal.classList.add('hidden'));
 closeLightboxBtn.addEventListener('click', () => lightbox.classList.add('hidden'));

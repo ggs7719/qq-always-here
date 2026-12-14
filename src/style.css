@@ -456,7 +456,8 @@ body {
 
 .action-bar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
 }
 
@@ -465,13 +466,15 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 12px 10px;
+  min-height: 44px;
+  padding: 10px 10px;
   border-radius: 14px;
   background: var(--surface);
   border: 1.5px solid var(--border);
   color: var(--ink);
   font-size: 0.95rem;
   font-weight: 600;
+  white-space: nowrap;
   box-shadow: 0 3px 10px rgba(74, 53, 37, 0.06);
 }
 
@@ -672,23 +675,93 @@ body {
   }
 }
 
-@media (max-height: 520px) and (orientation: landscape) {
+/* 平板最佳化（641px–1180px） */
+@media (min-width: 641px) and (max-width: 1180px) {
   .app-shell {
-    padding: 6px 10px 8px;
-    gap: 6px;
+    max-width: 100%;
+    padding: 10px 16px 14px;
+    gap: 8px;
+    height: 100dvh;
+  }
+  .stage-wrap {
+    min-height: 0;
   }
   .stage {
-    max-height: 68dvh;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    max-height: 76dvh;
+  }
+  .action-btn {
+    min-height: 48px;
+    font-size: 0.98rem;
+  }
+}
+
+/* 手機橫向最佳化（高度 <= 540px） */
+@media (max-height: 540px) and (orientation: landscape) {
+  .app-shell {
+    max-width: 100%;
+    height: 100dvh;
+    padding: 4px 10px 6px;
+    gap: 4px;
+    overflow: hidden;
+  }
+  .top-bar {
+    gap: 6px;
+  }
+  .brand-title {
+    font-size: 0.98rem;
+  }
+  .time-badge,
+  .version-badge {
+    font-size: 0.72rem;
+    padding: 2px 7px;
+  }
+  .chip-btn {
+    padding: 3px 7px;
+    font-size: 0.74rem;
+  }
+  .icon-text-btn {
+    padding: 4px 9px;
+    font-size: 0.76rem;
+  }
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+  }
+  .stage {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+    border-radius: 14px;
+  }
+  .speech-bubble {
+    top: 8px;
+    padding: 6px 12px;
+    font-size: 0.84rem;
   }
   .pet-actor {
-    width: clamp(115px, 18%, 185px);
+    width: clamp(110px, 18%, 175px);
+  }
+  .sleep-choices {
+    right: 10px;
+    bottom: 10px;
+    padding: 7px 9px;
+    gap: 5px;
+  }
+  .choice-btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
   }
   .action-bar {
-    grid-template-columns: repeat(6, 1fr);
     gap: 6px;
   }
   .action-btn {
-    padding: 8px 6px;
-    font-size: 0.84rem;
+    min-height: 36px;
+    padding: 6px 6px;
+    font-size: 0.82rem;
+    border-radius: 10px;
   }
 }
