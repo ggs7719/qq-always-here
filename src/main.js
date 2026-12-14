@@ -21,6 +21,7 @@ import {
   renderPhotoRig,
   setRigAnimation
 } from './rig.js';
+import { FEEDBACK_CONFIG } from './feedback-config.js';
 
 const stageEl = document.getElementById('stage');
 const sceneBgEl = document.getElementById('scene-bg');
@@ -582,23 +583,56 @@ closeFeedbackBtn?.addEventListener('click', () => {
   feedbackModal.classList.add('hidden');
 });
 
-feedbackForm?.addEventListener('submit', (e) => {
+feedbackForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!feedbackMsgInput.value.trim()) {
+  const msg = feedbackMsgInput.value.trim();
+  if (!msg) {
     feedbackStatus.textContent = '請先填寫意見內容喔！';
     return;
   }
-  const { title, body } = buildFeedbackText();
+  const name = feedbackNameInput.value.trim() || '匿名訪客';
+  const type = feedbackTypeSelect.value;
+  const payload = {
+    name,
+    type,
+    message: msg,
+    version: `v${__APP_VERSION__} (${__BUILD_SERIAL__})`,
+    device: navigator.userAgent
+  };
+
   try {
     const saved = JSON.parse(localStorage.getItem('qq_feedback_history') || '[]');
-    saved.push({ title, body, at: new Date().toISOString() });
+    saved.push({ ...payload, at: new Date().toISOString() });
     localStorage.setItem('qq_feedback_history', JSON.stringify(saved.slice(-20)));
   } catch {
     // Ignore storage quota
   }
-  const issueUrl = `https://github.com/ggs7719/qq-always-here/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-  window.open(issueUrl, '_blank', 'noopener');
-  feedbackStatus.textContent = '已為您開啟 GitHub 反饋頁面並暫存紀錄，感謝您的寶貴意見！';
+
+  if (FEEDBACK_CONFIG.SHEET_WEBHOOK_URL) {
+    feedbackStatus.textContent = '正在送出至線上表單...';
+    try {
+      await fetch(FEEDBACK_CONFIG.SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      feedbackMsgInput.value = '';
+      feedbackStatus.textContent = '已成功送出至線上試算表，感謝您的寶貴意見！';
+      return;
+    } catch {
+      feedbackStatus.textContent = '線上表單暫時無法連線，已為您暫存於本機，或可改點「複製反饋內容」。';
+      return;
+    }
+  }
+
+  if (FEEDBACK_CONFIG.GOOGLE_FORM_URL) {
+    window.open(FEEDBACK_CONFIG.GOOGLE_FORM_URL, '_blank', 'noopener');
+    feedbackStatus.textContent = '已為您開啟免登入線上意見表單，感謝您的寶貴意見！';
+    return;
+  }
+
+  feedbackStatus.textContent = '已暫存於本機（尚未綁定線上試算表網址，您也可以點「複製反饋內容」傳給開發者）。';
 });
 
 feedbackCopyBtn?.addEventListener('click', async () => {
