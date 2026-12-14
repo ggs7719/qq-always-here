@@ -230,10 +230,11 @@ const interactionCtx = {
     machineState = 'interacting';
     movePetTo('foodBowl');
 
+    const eatBarks = Math.random() > 0.45 ? 2 : 1;
     if (foodName === '雞肉') {
-      // 雞肉：興奮跳躍 + 親切叫一聲 + 金色星星與雞肉特效
+      // 雞肉：興奮跳躍 + 高亢輕叫 1~2 聲 + 金色星星與雞肉特效
       setPose('greet', 'anim-greet', 'happy');
-      soundManager.playBark(0);
+      soundManager.playEatBark(eatBarks);
       spawnParticles('🍗', 4);
       setTimeout(() => spawnParticles('✨', 4), 250);
       setSpeech(`${petName()} 聞到香噴噴的雞肉，眼睛亮晶晶地大口吃起來！`);
@@ -241,18 +242,16 @@ const interactionCtx = {
         if (machineState === 'interacting') setPose('greet', 'anim-eat', 'happy');
       }, 950);
     } else if (foodName === '罐頭') {
-      // 罐頭：瞇眼享受 + 雙重愉悅音效 + 愛心與罐頭特效
+      // 罐頭：瞇眼享受 + 高亢輕叫 1~2 聲 + 愛心與罐頭特效
       setPose('pet', 'anim-eat', 'happy');
-      soundManager.playSoftTone(587, 0.1, 0.08);
-      setTimeout(() => soundManager.playSoftTone(784, 0.14, 0.08), 140);
+      soundManager.playEatBark(eatBarks);
       spawnParticles('🥫', 3);
       setTimeout(() => spawnParticles('💛', 5), 220);
       setSpeech(`${petName()} 吃著香濃的罐頭，開心到連耳朵都在跟著晃動！`);
     } else {
-      // 飼料：咔滋咔滋低頭進食 + 飽足搖尾巴
+      // 飼料：咔滋咔滋低頭進食 + 高亢輕叫 1~2 聲 + 飽足搖尾巴
       setPose('walk', 'anim-eat', 'idle');
-      soundManager.playSoftTone(420, 0.08, 0.07);
-      setTimeout(() => soundManager.playSoftTone(460, 0.08, 0.07), 180);
+      soundManager.playEatBark(eatBarks);
       spawnParticles('🥣', 3);
       setTimeout(() => spawnParticles('✨', 3), 300);
       setSpeech(`${petName()} 咔滋咔滋地把飼料吃得乾乾淨淨，滿足地搖搖尾巴。`);
@@ -400,16 +399,62 @@ function renderMemoryGrid() {
   }
 }
 
-// Event bindings
-petActorEl.addEventListener('click', () => {
+// 滑鼠點擊或觸控拖曳移動 QQ（輕點仍維持撫摸互動）
+let dragState = null;
+
+petActorEl.addEventListener('pointerdown', (e) => {
   soundManager.unlock();
+  const rect = stageEl.getBoundingClientRect();
+  const curLeftPct = parseFloat(petActorEl.style.left) || 52;
+  const curTopPct = parseFloat(petActorEl.style.top) || 84;
+  dragState = {
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    startLeftPct: curLeftPct,
+    startTopPct: curTopPct,
+    stageW: rect.width,
+    stageH: rect.height,
+    moved: false
+  };
+  petActorEl.setPointerCapture?.(e.pointerId);
+});
+
+petActorEl.addEventListener('pointermove', (e) => {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
+  if (!dragState.moved && Math.hypot(dx, dy) < 8) return;
+
+  if (!dragState.moved) {
+    dragState.moved = true;
+    petActorEl.classList.add('dragging');
+  }
+  const nextLeft = Math.min(92, Math.max(8, dragState.startLeftPct + (dx / dragState.stageW) * 100));
+  const nextTop = Math.min(95, Math.max(26, dragState.startTopPct + (dy / dragState.stageH) * 100));
+  petActorEl.style.left = `${nextLeft.toFixed(2)}%`;
+  petActorEl.style.top = `${nextTop.toFixed(2)}%`;
+});
+
+function finishDrag(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  const wasMoved = dragState.moved;
+  dragState = null;
+  petActorEl.classList.remove('dragging');
+  if (wasMoved) {
+    setSpeech(`${petName()} 跟著你移到了喜歡的位置。`);
+    return;
+  }
   if (machineState === 'nap' || machineState === 'night') {
     spawnHearts(3);
     setSpeech(`你輕輕摸了摸熟睡中的 ${petName()}。`);
     return;
   }
   interactionCtx.doPet('head');
-});
+}
+
+petActorEl.addEventListener('pointerup', finishDrag);
+petActorEl.addEventListener('pointercancel', finishDrag);
 
 sleepChoicesEl.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-sleep-action]');

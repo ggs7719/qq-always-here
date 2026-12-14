@@ -28,6 +28,7 @@ class SoundManager {
     this.bgmTimer = null;
     this.bgmStep = 0;
     this.barkIndex = 0;
+    this.barkBuffers = [null, null];
   }
 
   unlock() {
@@ -35,9 +36,12 @@ class SoundManager {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.connect(this.ctx.destination);
         this.bgmGain = this.ctx.createGain();
-        this.bgmGain.gain.value = this.muted ? 0 : 0.45;
-        this.bgmGain.connect(this.ctx.destination);
+        this.bgmGain.gain.value = this.muted ? 0 : 0.85;
+        this.bgmGain.connect(comp);
+        this.preloadBarkBuffers();
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
@@ -49,10 +53,23 @@ class SoundManager {
     }
   }
 
+  async preloadBarkBuffers() {
+    if (!this.ctx) return;
+    for (let i = 0; i < BARK_FILES.length; i++) {
+      try {
+        const res = await fetch(BARK_FILES[i]);
+        const arr = await res.arrayBuffer();
+        this.barkBuffers[i] = await this.ctx.decodeAudioData(arr);
+      } catch {
+        // Fallback to HTMLAudioElement if decode fails
+      }
+    }
+  }
+
   setMuted(muted) {
     this.muted = Boolean(muted);
     if (this.bgmGain && this.ctx) {
-      this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.45, this.ctx.currentTime, 0.08);
+      this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.85, this.ctx.currentTime, 0.08);
     }
   }
 
@@ -78,7 +95,7 @@ class SoundManager {
     if (!this.ctx || !this.bgmGain) return;
 
     const isPark = this.bgmScene === 'park';
-    const intervalMs = isPark ? 270 : 520; // 公園輕快 (270ms)，客廳慵懶緩慢 (520ms)
+    const intervalMs = isPark ? 270 : 520;
 
     const tick = () => {
       if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
@@ -96,32 +113,30 @@ class SoundManager {
 
   playLivingStep(step) {
     const now = this.ctx.currentTime;
-    // 每 4 拍換一個溫暖長和弦
     if (step % 4 === 0) {
       const chord = LIVING_CHORDS[Math.floor(step / 4) % LIVING_CHORDS.length];
       for (const freq of chord) {
-        this.triggerNote(freq, now, 1.9, 0.16, 'sine', 1300);
+        this.triggerNote(freq, now, 1.9, 0.26, 'sine', 1500);
       }
     }
     const mel = LIVING_MELODY[step];
     if (mel) {
-      this.triggerNote(mel, now, 0.9, 0.11, 'triangle', 1600);
+      this.triggerNote(mel, now, 0.9, 0.19, 'triangle', 1800);
     }
   }
 
   playParkStep(step) {
     const now = this.ctx.currentTime;
     const chord = PARK_CHORDS[Math.floor(step / 4) % PARK_CHORDS.length];
-    // 輕快撥弦分解和弦
     const arpFreq = chord[step % chord.length];
-    this.triggerNote(arpFreq, now, 0.25, 0.17, 'triangle', 2400);
+    this.triggerNote(arpFreq, now, 0.25, 0.27, 'triangle', 2600);
 
     if (step % 4 === 0) {
-      this.triggerNote(chord[0] / 2, now, 0.45, 0.18, 'sine', 900);
+      this.triggerNote(chord[0] / 2, now, 0.45, 0.29, 'sine', 1000);
     }
     const mel = PARK_MELODY[step];
     if (mel && step % 2 === 0) {
-      this.triggerNote(mel, now, 0.3, 0.15, 'sine', 2800);
+      this.triggerNote(mel, now, 0.3, 0.24, 'sine', 3000);
     }
   }
 
@@ -158,9 +173,53 @@ class SoundManager {
       preferredIndex !== null
         ? preferredIndex % BARK_FILES.length
         : this.barkIndex++ % BARK_FILES.length;
+
+    const buf = this.barkBuffers[idx];
+    if (buf && this.ctx) {
+      const src = this.ctx.createBufferSource();
+      const g = this.ctx.createGain();
+      src.buffer = buf;
+      g.gain.value = 0.28; // 調小原叫聲，避免嚇到使用者
+      src.connect(g);
+      g.connect(this.ctx.destination);
+      src.start();
+      return;
+    }
+
     const audio = new Audio(BARK_FILES[idx]);
-    audio.volume = 0.72;
+    audio.volume = 0.28;
     audio.play().catch(() => {});
+  }
+
+  /**
+   * 吃東西時的叫聲：比原本叫聲高亢 (playbackRate ~1.38)，音量較小，只叫 1~2 聲
+   */
+  playEatBark(count = 1) {
+    if (this.muted || !this.unlocked) return;
+    const n = Math.min(2, Math.max(1, count));
+    for (let i = 0; i < n; i++) {
+      const delayMs = i * 420;
+      setTimeout(() => {
+        if (this.muted) return;
+        const buf = this.barkBuffers[0];
+        if (buf && this.ctx) {
+          const src = this.ctx.createBufferSource();
+          const g = this.ctx.createGain();
+          src.buffer = buf;
+          src.playbackRate.value = 1.38 + i * 0.05; // 高亢音高
+          g.gain.value = 0.18; // 小聲一點
+          src.connect(g);
+          g.connect(this.ctx.destination);
+          src.start();
+          return;
+        }
+        const audio = new Audio(BARK_FILES[0]);
+        audio.volume = 0.18;
+        audio.playbackRate = 1.38;
+        audio.preservesPitch = false;
+        audio.play().catch(() => {});
+      }, delayMs);
+    }
   }
 
   playSoftTone(freq = 520, duration = 0.09, gainVal = 0.05) {
