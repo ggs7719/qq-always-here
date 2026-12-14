@@ -36,6 +36,10 @@
           <span id="fullscreen-icon">⛶</span>
           <span id="fullscreen-label">全螢幕</span>
         </button>
+        <button id="feedback-btn" class="icon-text-btn" type="button" title="留下改善意見">
+          <span>💬</span>
+          <span>意見反饋</span>
+        </button>
       </div>
     </header>
 
@@ -138,6 +142,43 @@
               <p id="custom-status" class="custom-status"></p>
             </div>
           </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 意見反饋表單彈窗 -->
+    <div id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="feedback-title">💬 意見反饋與建議</h2>
+          <button id="close-feedback-btn" class="close-btn" type="button">關閉</button>
+        </div>
+        <div class="modal-body">
+          <p class="section-hint">歡迎留下任何改善建議、操作問題，或想對 QQ 說的話。</p>
+          <form id="feedback-form" class="custom-form">
+            <label class="field">
+              <span>稱呼（選填）</span>
+              <input id="feedback-name" type="text" maxlength="24" placeholder="您的暱稱" />
+            </label>
+            <label class="field">
+              <span>建議類型</span>
+              <select id="feedback-type">
+                <option value="功能建議">功能建議</option>
+                <option value="畫面與互動">畫面與互動</option>
+                <option value="問題回報">問題回報</option>
+                <option value="想對 QQ 說的話">想對 QQ 說的話</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>意見內容（必填）</span>
+              <textarea id="feedback-message" rows="4" maxlength="600" required placeholder="請告訴我們哪裡可以做得更好..."></textarea>
+            </label>
+            <div class="custom-actions">
+              <button id="feedback-github-btn" class="primary-btn" type="submit">送出至 GitHub 回報</button>
+              <button id="feedback-copy-btn" class="secondary-btn" type="button">複製反饋內容</button>
+            </div>
+            <p id="feedback-status" class="custom-status"></p>
+          </form>
         </div>
       </div>
     </div>

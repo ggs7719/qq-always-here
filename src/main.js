@@ -46,6 +46,15 @@ const muteLabel = document.getElementById('mute-label');
 const fullscreenBtn = document.getElementById('fullscreen-btn');
 const fullscreenIcon = document.getElementById('fullscreen-icon');
 const fullscreenLabel = document.getElementById('fullscreen-label');
+const feedbackBtn = document.getElementById('feedback-btn');
+const feedbackModal = document.getElementById('feedback-modal');
+const closeFeedbackBtn = document.getElementById('close-feedback-btn');
+const feedbackForm = document.getElementById('feedback-form');
+const feedbackNameInput = document.getElementById('feedback-name');
+const feedbackTypeSelect = document.getElementById('feedback-type');
+const feedbackMsgInput = document.getElementById('feedback-message');
+const feedbackCopyBtn = document.getElementById('feedback-copy-btn');
+const feedbackStatus = document.getElementById('feedback-status');
 
 const memoryModal = document.getElementById('memory-modal');
 const memoryGrid = document.getElementById('memory-grid');
@@ -501,41 +510,110 @@ muteBtn.addEventListener('click', () => {
 });
 
 function syncFullscreenUi() {
-  const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const isImmersive = document.body.classList.contains('immersive-fs');
+  const isFs = isNativeFs || isImmersive;
   fullscreenBtn.setAttribute('aria-pressed', String(isFs));
   fullscreenIcon.textContent = isFs ? '🗗' : '⛶';
   fullscreenLabel.textContent = isFs ? '退出全螢幕' : '全螢幕';
 }
 
 if (fullscreenBtn) {
-  const canFullscreen = Boolean(
-    document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen
-  );
-  if (!canFullscreen) {
-    fullscreenBtn.classList.add('hidden');
-  } else {
-    fullscreenBtn.addEventListener('click', async () => {
-      soundManager.unlock();
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  fullscreenBtn.addEventListener('click', async () => {
+    soundManager.unlock();
+    const req =
+      document.documentElement.requestFullscreen ||
+      document.documentElement.webkitRequestFullscreen;
+    const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+    if (req) {
       try {
-        if (!isFs) {
-          const req =
-            document.documentElement.requestFullscreen ||
-            document.documentElement.webkitRequestFullscreen;
+        if (!isNativeFs) {
           await req.call(document.documentElement);
           screen.orientation?.lock?.('landscape').catch(() => {});
-        } else {
-          const exit = document.exitFullscreen || document.webkitExitFullscreen;
-          await exit.call(document);
+          return;
         }
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        await exit.call(document);
+        return;
       } catch {
-        setSpeech('目前瀏覽器不支援自動全螢幕，可直接使用系統全螢幕或加入主畫面。');
+        // Fallback to immersive-fs below
       }
-    });
-    document.addEventListener('fullscreenchange', syncFullscreenUi);
-    document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
-  }
+    }
+
+    // iOS Safari（如 iPhone 17 Pro）不支援標準 Fullscreen API，改用擬真滿版模式
+    const nextImmersive = !document.body.classList.contains('immersive-fs');
+    document.body.classList.toggle('immersive-fs', nextImmersive);
+    syncFullscreenUi();
+    if (nextImmersive) {
+      setSpeech('已開啟滿版模式！（若要完全隱藏 Safari 網址列，可點分享鈕 →「加入主畫面」）');
+    }
+  });
+  document.addEventListener('fullscreenchange', syncFullscreenUi);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
 }
+
+// 意見反饋表單
+function buildFeedbackText() {
+  const name = feedbackNameInput.value.trim() || '匿名訪客';
+  const type = feedbackTypeSelect.value;
+  const msg = feedbackMsgInput.value.trim();
+  return {
+    title: `[${type}] 來自 ${name} 的建議`,
+    body: [
+      `類型：${type}`,
+      `稱呼：${name}`,
+      `版本：v${__APP_VERSION__} (${__BUILD_SERIAL__})`,
+      `裝置：${navigator.userAgent}`,
+      '',
+      '意見內容：',
+      msg
+    ].join('\n')
+  };
+}
+
+feedbackBtn?.addEventListener('click', () => {
+  soundManager.unlock();
+  feedbackStatus.textContent = '';
+  feedbackModal.classList.remove('hidden');
+});
+
+closeFeedbackBtn?.addEventListener('click', () => {
+  feedbackModal.classList.add('hidden');
+});
+
+feedbackForm?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!feedbackMsgInput.value.trim()) {
+    feedbackStatus.textContent = '請先填寫意見內容喔！';
+    return;
+  }
+  const { title, body } = buildFeedbackText();
+  try {
+    const saved = JSON.parse(localStorage.getItem('qq_feedback_history') || '[]');
+    saved.push({ title, body, at: new Date().toISOString() });
+    localStorage.setItem('qq_feedback_history', JSON.stringify(saved.slice(-20)));
+  } catch {
+    // Ignore storage quota
+  }
+  const issueUrl = `https://github.com/ggs7719/qq-always-here/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  window.open(issueUrl, '_blank', 'noopener');
+  feedbackStatus.textContent = '已為您開啟 GitHub 反饋頁面並暫存紀錄，感謝您的寶貴意見！';
+});
+
+feedbackCopyBtn?.addEventListener('click', async () => {
+  if (!feedbackMsgInput.value.trim()) {
+    feedbackStatus.textContent = '請先填寫意見內容喔！';
+    return;
+  }
+  const { body } = buildFeedbackText();
+  try {
+    await navigator.clipboard.writeText(body);
+    feedbackStatus.textContent = '已複製反饋內容，您可以直接貼上傳送給我們！';
+  } catch {
+    feedbackStatus.textContent = '無法自動複製，請手動選取內容複製。';
+  }
+});
 
 closeMemoryBtn.addEventListener('click', () => memoryModal.classList.add('hidden'));
 closeLightboxBtn.addEventListener('click', () => lightbox.classList.add('hidden'));

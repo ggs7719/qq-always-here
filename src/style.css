@@ -595,11 +595,38 @@ body {
   font-weight: 600;
 }
 
-.field input[type="text"] {
+.field input[type="text"],
+.field select,
+.field textarea {
   padding: 10px 12px;
   border-radius: 10px;
   border: 1.5px solid var(--border);
   font-size: 0.95rem;
+  font-family: inherit;
+  background: #fff;
+  color: var(--ink);
+}
+
+/* iOS / 擬真全螢幕滿版模式 */
+body.immersive-fs .brand,
+body.immersive-fs .time-preview-group {
+  display: none;
+}
+
+body.immersive-fs .top-bar {
+  justify-content: flex-end;
+}
+
+body.immersive-fs .app-shell {
+  max-width: 100%;
+  height: 100dvh;
+  padding: 4px 8px 6px;
+  gap: 4px;
+}
+
+body.immersive-fs .stage {
+  max-height: none;
+  height: 100%;
 }
 
 .custom-actions {
