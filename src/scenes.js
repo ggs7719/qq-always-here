@@ -10,14 +10,32 @@ export const DEFAULT_POSES = {
 };
 
 export const MEMORY_PHOTOS = [
-  { src: './assets/memory/mem_01_greet.webp', caption: '穿紅衣服抬頭看人的 QQ' },
-  { src: './assets/memory/mem_02_ball.webp', caption: '最喜歡叼著小足球' },
-  { src: './assets/memory/mem_03_blanket.webp', caption: '在毯子上舒服地趴著' },
-  { src: './assets/memory/mem_04_sleep.webp', caption: '蓋著被子在沙發上睡覺' },
-  { src: './assets/memory/mem_05_bee.webp', caption: '可愛的小蜜蜂裝' },
-  { src: './assets/memory/mem_06_donut.webp', caption: '戴著甜甜圈頭套' },
-  { src: './assets/memory/mem_07_nap.webp', caption: '在毯子上側躺打瞌睡' },
-  { src: './assets/memory/mem_08_walk.webp', caption: '牽著繩出門散步' }
+  { src: './assets/memory/mem_01.webp', caption: '牽著繩出門散步的 QQ' },
+  { src: './assets/memory/mem_02.webp', caption: '穿紅衣睡得好熟' },
+  { src: './assets/memory/mem_03.webp', caption: '在毯子上側躺打瞌睡' },
+  { src: './assets/memory/mem_04.webp', caption: '笑得好開心的 QQ' },
+  { src: './assets/memory/mem_05.webp', caption: '站在門口準備散步' },
+  { src: './assets/memory/mem_06.webp', caption: '小時候的可愛模樣' },
+  { src: './assets/memory/mem_07.webp', caption: '在床上近距離看鏡頭' },
+  { src: './assets/memory/mem_08.webp', caption: '毛茸茸的大眼睛近照' },
+  { src: './assets/memory/mem_09.webp', caption: '在藍色沙發上的四連拍' },
+  { src: './assets/memory/mem_10.webp', caption: '把頭靠著休息' },
+  { src: './assets/memory/mem_11.webp', caption: '戴著粉紅甜甜圈頭套' },
+  { src: './assets/memory/mem_12.webp', caption: '被抱起來的可愛樣子' },
+  { src: './assets/memory/mem_13.webp', caption: '出門兜風看鏡頭' },
+  { src: './assets/memory/mem_14.webp', caption: '在沙發旁探頭張望' },
+  { src: './assets/memory/mem_15.webp', caption: '蓋著白被子在沙發上睡覺' },
+  { src: './assets/memory/mem_16.webp', caption: '穿紅衣服抬頭看著你' },
+  { src: './assets/memory/mem_17.webp', caption: '被摸摸時舒服地瞇起眼睛' },
+  { src: './assets/memory/mem_18.webp', caption: '穿著可愛的小蜜蜂裝' },
+  { src: './assets/memory/mem_19.webp', caption: '咬著粉紅花朵小玩具' },
+  { src: './assets/memory/mem_20.webp', caption: '在毯子上舒服地趴著' },
+  { src: './assets/memory/mem_21.webp', caption: '繫著紅領巾趴在沙發上' },
+  { src: './assets/memory/mem_22.webp', caption: '戶外花圃上的小身影' },
+  { src: './assets/memory/mem_23.webp', caption: '最喜歡叼著小足球' },
+  { src: './assets/memory/mem_24.webp', caption: '戴著小蝴蝶結坐得直直的' },
+  { src: './assets/memory/mem_25.webp', caption: '伸長前腳趴在沙發上' },
+  { src: './assets/memory/mem_26.webp', caption: '戴上紅色小領結' }
 ];
 
 export const SCENES = {

@@ -183,7 +183,7 @@ body {
   background: transparent;
   padding: 0;
   border: none;
-  width: clamp(95px, 14%, 155px);
+  width: clamp(130px, 19.5%, 215px);
   transition: left 0.85s ease-in-out, top 0.85s ease-in-out, transform 0.6s ease;
   z-index: 4;
 }
@@ -612,15 +612,67 @@ body {
   border-radius: 12px;
 }
 
-@media (max-width: 640px) {
+.portrait-guard {
+  display: none;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .portrait-guard {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-warm);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .portrait-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 22px;
+    box-shadow: var(--shadow);
+    max-width: 320px;
+  }
+  .portrait-icon {
+    font-size: 2.6rem;
+    margin-bottom: 10px;
+  }
+  .portrait-title {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .portrait-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .app-shell {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .app-shell {
+    padding: 6px 10px 8px;
+    gap: 6px;
+  }
   .stage {
-    aspect-ratio: 4 / 4.4;
-    max-height: 62dvh;
+    max-height: 68dvh;
   }
   .pet-actor {
-    width: clamp(105px, 27%, 155px);
+    width: clamp(115px, 18%, 185px);
   }
   .action-bar {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .action-btn {
+    padding: 8px 6px;
+    font-size: 0.84rem;
   }
 }
