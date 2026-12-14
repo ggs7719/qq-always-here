@@ -21,7 +21,6 @@ import {
   renderPhotoRig,
   setRigAnimation
 } from './rig.js';
-import { FEEDBACK_CONFIG } from './feedback-config.js';
 
 const stageEl = document.getElementById('stage');
 const sceneBgEl = document.getElementById('scene-bg');
@@ -50,12 +49,6 @@ const fullscreenLabel = document.getElementById('fullscreen-label');
 const feedbackBtn = document.getElementById('feedback-btn');
 const feedbackModal = document.getElementById('feedback-modal');
 const closeFeedbackBtn = document.getElementById('close-feedback-btn');
-const feedbackForm = document.getElementById('feedback-form');
-const feedbackNameInput = document.getElementById('feedback-name');
-const feedbackTypeSelect = document.getElementById('feedback-type');
-const feedbackMsgInput = document.getElementById('feedback-message');
-const feedbackCopyBtn = document.getElementById('feedback-copy-btn');
-const feedbackStatus = document.getElementById('feedback-status');
 const timeMenuBtn = document.getElementById('time-menu-btn');
 const timeDrawer = document.getElementById('time-drawer');
 const portraitGuard = document.getElementById('portrait-guard');
@@ -558,99 +551,14 @@ if (fullscreenBtn) {
   document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
 }
 
-// 意見反饋表單
-function buildFeedbackText() {
-  const name = feedbackNameInput.value.trim() || '匿名訪客';
-  const type = feedbackTypeSelect.value;
-  const msg = feedbackMsgInput.value.trim();
-  return {
-    title: `[${type}] 來自 ${name} 的建議`,
-    body: [
-      `類型：${type}`,
-      `稱呼：${name}`,
-      `版本：v${__APP_VERSION__} (${__BUILD_SERIAL__})`,
-      `裝置：${navigator.userAgent}`,
-      '',
-      '意見內容：',
-      msg
-    ].join('\n')
-  };
-}
-
+// 意見反饋彈窗（內嵌 Google 表單）
 feedbackBtn?.addEventListener('click', () => {
   soundManager.unlock();
-  feedbackStatus.textContent = '';
   feedbackModal.classList.remove('hidden');
 });
 
 closeFeedbackBtn?.addEventListener('click', () => {
   feedbackModal.classList.add('hidden');
-});
-
-feedbackForm?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const msg = feedbackMsgInput.value.trim();
-  if (!msg) {
-    feedbackStatus.textContent = '請先填寫意見內容喔！';
-    return;
-  }
-  const name = feedbackNameInput.value.trim() || '匿名訪客';
-  const type = feedbackTypeSelect.value;
-  const payload = {
-    name,
-    type,
-    message: msg,
-    version: `v${__APP_VERSION__} (${__BUILD_SERIAL__})`,
-    device: navigator.userAgent
-  };
-
-  try {
-    const saved = JSON.parse(localStorage.getItem('qq_feedback_history') || '[]');
-    saved.push({ ...payload, at: new Date().toISOString() });
-    localStorage.setItem('qq_feedback_history', JSON.stringify(saved.slice(-20)));
-  } catch {
-    // Ignore storage quota
-  }
-
-  if (FEEDBACK_CONFIG.SHEET_WEBHOOK_URL) {
-    feedbackStatus.textContent = '正在送出至線上表單...';
-    try {
-      await fetch(FEEDBACK_CONFIG.SHEET_WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      feedbackMsgInput.value = '';
-      feedbackStatus.textContent = '已成功送出至線上試算表，感謝您的寶貴意見！';
-      return;
-    } catch {
-      feedbackStatus.textContent = '線上表單暫時無法連線，已為您暫存於本機，或可改點「複製反饋內容」。';
-      return;
-    }
-  }
-
-  if (FEEDBACK_CONFIG.GOOGLE_FORM_URL) {
-    window.open(FEEDBACK_CONFIG.GOOGLE_FORM_URL, '_blank', 'noopener');
-    feedbackStatus.textContent = '已為您開啟免登入線上意見表單，感謝您的寶貴意見！';
-    return;
-  }
-
-  feedbackStatus.textContent = '已暫存於本機（尚未綁定線上試算表網址，您也可以點「複製反饋內容」傳給開發者）。';
-});
-
-feedbackCopyBtn?.addEventListener('click', async () => {
-  if (!feedbackMsgInput.value.trim()) {
-    feedbackStatus.textContent = '請先填寫意見內容喔！';
-    return;
-  }
-  const { body } = buildFeedbackText();
-  try {
-    await navigator.clipboard.writeText(body);
-    feedbackStatus.textContent = '已複製反饋內容，您可以直接貼上傳送給我們！';
-  } catch {
-    feedbackStatus.textContent = '無法自動複製，請手動選取內容複製。';
-  }
 });
 
 closeMemoryBtn.addEventListener('click', () => memoryModal.classList.add('hidden'));

@@ -141,39 +141,30 @@
       </div>
     </div>
 
-    <!-- 意見反饋表單彈窗 -->
+    <!-- 意見反饋表單彈窗（內嵌 Google 表單，免登入即可回覆） -->
     <div id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
-      <div class="modal-card">
+      <div class="modal-card modal-card-wide">
         <div class="modal-header">
           <h2 id="feedback-title">💬 意見反饋與建議</h2>
-          <button id="close-feedback-btn" class="close-btn" type="button">關閉</button>
+          <div class="modal-header-actions">
+            <a
+              id="feedback-open-new"
+              class="close-btn"
+              href="https://docs.google.com/forms/d/e/1FAIpQLSek-XjLHnjdW5L3wsfuQlNatMXX9cE1QGi5xVgn-LuXwcVdEA/viewform"
+              target="_blank"
+              rel="noopener"
+            >另開視窗 ↗</a>
+            <button id="close-feedback-btn" class="close-btn" type="button">關閉</button>
+          </div>
         </div>
-        <div class="modal-body">
-          <p class="section-hint">歡迎留下任何改善建議、操作問題，或想對 QQ 說的話（免登入 Google 帳號即可直接送出）。</p>
-          <form id="feedback-form" class="custom-form">
-            <label class="field">
-              <span>稱呼（選填）</span>
-              <input id="feedback-name" type="text" maxlength="24" placeholder="您的暱稱" />
-            </label>
-            <label class="field">
-              <span>建議類型</span>
-              <select id="feedback-type">
-                <option value="功能建議">功能建議</option>
-                <option value="畫面與互動">畫面與互動</option>
-                <option value="問題回報">問題回報</option>
-                <option value="想對 QQ 說的話">想對 QQ 說的話</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>意見內容（必填）</span>
-              <textarea id="feedback-message" rows="4" maxlength="600" required placeholder="請告訴我們哪裡可以做得更好..."></textarea>
-            </label>
-            <div class="custom-actions">
-              <button id="feedback-submit-btn" class="primary-btn" type="submit">送出意見</button>
-              <button id="feedback-copy-btn" class="secondary-btn" type="button">複製反饋內容</button>
-            </div>
-            <p id="feedback-status" class="custom-status"></p>
-          </form>
+        <div class="modal-body modal-body-form">
+          <iframe
+            id="feedback-iframe"
+            class="feedback-iframe"
+            title="QQ一直都在 意見反饋表單"
+            src="https://docs.google.com/forms/d/e/1FAIpQLSek-XjLHnjdW5L3wsfuQlNatMXX9cE1QGi5xVgn-LuXwcVdEA/viewform?embedded=true"
+            loading="lazy"
+          >載入中…</iframe>
         </div>
       </div>
     </div>
