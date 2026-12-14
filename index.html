@@ -32,12 +32,28 @@
         <img id="scene-bg" class="scene-bg" src="./assets/bg-living.webp" alt="客廳背景" />
         <div class="lighting-overlay" id="lighting-overlay"></div>
 
-        <!-- 公園遠景插畫狗（僅遇狗事件顯示） -->
+        <!-- 公園遠景插畫小狗（僅遇狗事件顯示） -->
         <div id="other-dog" class="other-dog hidden" aria-hidden="true">
-          <svg viewBox="0 0 120 90" width="96" height="72">
-            <ellipse cx="60" cy="78" rx="34" ry="8" fill="rgba(0,0,0,0.14)"/>
-            <path d="M32 68 L32 46 Q32 34 46 34 L72 34 Q82 34 86 24 L94 20 Q99 20 98 28 L92 38 Q94 46 86 50 L84 68 L76 68 L76 52 L46 52 L46 68 Z" fill="#8C7A6B" stroke="#FFF" stroke-width="3"/>
-            <path d="M32 42 Q20 34 22 26" fill="none" stroke="#8C7A6B" stroke-width="6" stroke-linecap="round"/>
+          <svg viewBox="0 0 140 110" width="112" height="88">
+            <ellipse cx="72" cy="96" rx="38" ry="9" fill="rgba(0,0,0,0.16)"/>
+            <!-- 尾巴 -->
+            <path d="M98 62 Q116 44 112 34" fill="none" stroke="#D89B56" stroke-width="9" stroke-linecap="round"/>
+            <!-- 身體與四肢 -->
+            <rect x="44" y="54" width="56" height="28" rx="14" fill="#E3AA68" stroke="#FFF" stroke-width="3"/>
+            <rect x="48" y="72" width="10" height="20" rx="5" fill="#D89B56" stroke="#FFF" stroke-width="2"/>
+            <rect x="86" y="72" width="10" height="20" rx="5" fill="#D89B56" stroke="#FFF" stroke-width="2"/>
+            <!-- 紅色項圈 -->
+            <path d="M44 54 Q52 60 60 54" fill="none" stroke="#E05A47" stroke-width="5" stroke-linecap="round"/>
+            <!-- 頭部 -->
+            <circle cx="44" cy="40" r="21" fill="#EBB778" stroke="#FFF" stroke-width="3"/>
+            <!-- 耳朵 -->
+            <ellipse cx="56" cy="38" rx="8" ry="14" transform="rotate(-12 56 38)" fill="#B57234" stroke="#FFF" stroke-width="2"/>
+            <ellipse cx="30" cy="36" rx="7" ry="12" transform="rotate(14 30 36)" fill="#B57234" stroke="#FFF" stroke-width="2"/>
+            <!-- 臉部五官 -->
+            <circle cx="38" cy="37" r="3.2" fill="#2C1D11"/>
+            <circle cx="39" cy="36" r="1" fill="#FFF"/>
+            <ellipse cx="30" cy="44" rx="4.2" ry="3" fill="#2C1D11"/>
+            <path d="M32 49 Q37 54 42 49" fill="none" stroke="#5A3921" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
         </div>
 

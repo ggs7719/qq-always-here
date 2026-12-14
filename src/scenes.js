@@ -27,10 +27,10 @@ export const SCENES = {
     bg: './assets/bg-living.webp',
     anchors: {
       center: { x: 52, y: 84, scale: 1.0 },
-      sofa: { x: 43, y: 74, scale: 0.78 },
-      nest: { x: 64, y: 86, scale: 0.86 },
-      foodBowl: { x: 76, y: 76, scale: 0.72 },
-      waterBowl: { x: 85, y: 76, scale: 0.72 }
+      sofa: { x: 22, y: 60, scale: 0.82 },
+      nest: { x: 29, y: 78, scale: 0.85 },
+      foodBowl: { x: 75, y: 71, scale: 0.74 },
+      waterBowl: { x: 84, y: 71, scale: 0.74 }
     }
   },
   park: {
@@ -38,11 +38,11 @@ export const SCENES = {
     name: '公園',
     bg: './assets/bg-park.webp',
     anchors: {
-      center: { x: 30, y: 88, scale: 0.96 },
-      walkLeft: { x: 18, y: 90, scale: 0.98 },
-      walkRight: { x: 46, y: 83, scale: 0.82 },
-      sniffGrass: { x: 66, y: 84, scale: 0.84 },
-      ballTarget: { x: 74, y: 82, scale: 0.8 }
+      center: { x: 50, y: 84, scale: 0.96 },
+      walkLeft: { x: 25, y: 86, scale: 0.92 },
+      walkRight: { x: 75, y: 83, scale: 0.9 },
+      sniffGrass: { x: 38, y: 74, scale: 0.84 },
+      ballTarget: { x: 76, y: 78, scale: 0.86 }
     }
   }
 };
