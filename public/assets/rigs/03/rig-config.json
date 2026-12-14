@@ -7,19 +7,19 @@
       "id": "torso",
       "src": "./assets/rigs/03/rig-torso.webp",
       "leftPct": 0,
-      "topPct": 12.5,
-      "widthPct": 71.53,
-      "heightPct": 79.17,
+      "topPct": 12.92,
+      "widthPct": 71.39,
+      "heightPct": 78.47,
       "origin": "50% 80%",
       "zIndex": 2
     },
     {
       "id": "head",
       "src": "./assets/rigs/03/rig-head.webp",
-      "leftPct": 44.72,
-      "topPct": 8.33,
+      "leftPct": 44.58,
+      "topPct": 8.75,
       "widthPct": 54.58,
-      "heightPct": 60,
+      "heightPct": 59.44,
       "origin": "25% 75%",
       "zIndex": 4
     }

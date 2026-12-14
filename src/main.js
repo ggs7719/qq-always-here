@@ -276,6 +276,7 @@ const interactionCtx = {
     zzzEl.classList.add('hidden');
     sleepChoicesEl.classList.add('hidden');
     currentScene = sceneId;
+    soundManager.setBgmScene(sceneId);
     sceneBgEl.src = SCENES[sceneId].bg;
     sceneBgEl.alt = `${SCENES[sceneId].name}背景`;
     renderActionBar();
