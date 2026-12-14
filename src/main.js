@@ -286,7 +286,7 @@ const interactionCtx = {
     zzzEl.classList.add('hidden');
     sleepChoicesEl.classList.add('hidden');
     machineState = 'interacting';
-    setPose('pet', 'anim-breathe', 'happy');
+    setPose(part === 'belly' ? 'belly' : 'pet', 'anim-breathe', 'happy');
     spawnHearts(5);
     setSpeech(
       part === 'belly'

@@ -2,10 +2,11 @@ const rigCache = new Map();
 let manifestCache = null;
 
 export const POSE_TO_RIG_IDS = {
-  greet: ['04', '05', '09a', '24', '26a'],
+  greet: ['04', '05', '09a', '12', '24', '26a'],
   sofa: ['09a', '09b', '09c', '09d', '11', '20'],
   nest: ['09b', '10', '20'],
   pet: ['17', '08'],
+  belly: ['12'],
   sleepSide: ['03'],
   walk: ['01', '05', '22']
 };
