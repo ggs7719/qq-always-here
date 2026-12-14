@@ -74,8 +74,25 @@ body {
   color: var(--ink);
 }
 
+.time-drawer {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  background: rgba(255, 253, 249, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: var(--shadow);
+  z-index: 20;
+}
+
 .version-badge {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--muted);
   letter-spacing: 0.02em;
 }
@@ -191,7 +208,7 @@ body {
   background: transparent;
   padding: 0;
   border: none;
-  width: clamp(130px, 19.5%, 215px);
+  width: clamp(190px, 26%, 300px);
   transition: left 0.85s ease-in-out, top 0.85s ease-in-out, transform 0.6s ease;
   z-index: 4;
   touch-action: none;
@@ -371,9 +388,10 @@ body {
 
 .other-dog {
   position: absolute;
-  right: 14%;
-  top: 63%;
+  right: 12%;
+  top: 58%;
   z-index: 3;
+  filter: saturate(0.75) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.16));
   transition: opacity 0.4s ease;
 }
 
@@ -686,42 +704,40 @@ body.immersive-fs .stage {
 }
 
 @media (max-width: 900px) and (orientation: portrait) {
-  .portrait-guard {
+  .portrait-guard:not(.dismissed) {
     position: fixed;
-    inset: 0;
-    background: var(--bg-warm);
-    z-index: 999;
+    left: 50%;
+    bottom: 76px;
+    transform: translateX(-50%);
+    z-index: 40;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 24px;
-    text-align: center;
-  }
-  .portrait-card {
-    background: var(--surface);
-    border: 2px solid var(--border);
-    border-radius: 20px;
-    padding: 28px 22px;
+    gap: 10px;
+    background: rgba(255, 253, 249, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 14px;
     box-shadow: var(--shadow);
-    max-width: 320px;
+    font-size: 0.86rem;
+    white-space: nowrap;
   }
-  .portrait-icon {
-    font-size: 2.6rem;
-    margin-bottom: 10px;
-  }
-  .portrait-title {
-    margin: 0 0 8px;
-    font-size: 1.2rem;
+  .portrait-dismiss {
+    border: none;
+    background: var(--accent-soft);
+    color: var(--ink);
+    border-radius: 999px;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
     font-weight: 700;
   }
-  .portrait-desc {
-    margin: 0;
-    font-size: 0.92rem;
-    color: var(--muted);
-    line-height: 1.6;
+  .pet-actor {
+    width: clamp(160px, 42%, 230px);
   }
-  .app-shell {
-    display: none;
+  .action-bar {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 

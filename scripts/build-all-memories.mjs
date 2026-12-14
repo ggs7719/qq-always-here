@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 
 const RAW_DIR = fileURLToPath(new URL('../raw-assets/', import.meta.url));
+const REVIEW_DIR = fileURLToPath(new URL('../qq-cutouts-review/', import.meta.url));
 const MEM_DIR = fileURLToPath(new URL('../public/assets/memory/', import.meta.url));
 
 // 全部 26 張原始照片：裁切掉人物與手機介面，以 QQ 為中心
@@ -11,7 +12,7 @@ export const ALL_26_MEMORIES = [
   { out: 'mem_01.webp', src: 'IMG_5581.PNG', crop: { left: 100, top: 340, width: 620, height: 740 }, caption: '牽著繩出門散步的 QQ' },
   { out: 'mem_02.webp', src: 'IMG_5582.PNG', crop: { left: 0, top: 315, width: 828, height: 825 }, caption: '穿紅衣睡得好熟' },
   { out: 'mem_03.webp', src: 'IMG_5583.PNG', crop: { left: 0, top: 315, width: 828, height: 825 }, caption: '在毯子上側躺打瞌睡' },
-  { out: 'mem_04.webp', src: 'IMG_5584.PNG', crop: { left: 260, top: 650, width: 520, height: 490 }, caption: '笑得好開心的 QQ' },
+  { out: 'mem_04.webp', src: '04_IMG_5584_smile.png', fromReview: true, caption: '笑得好開心的 QQ' },
   { out: 'mem_05.webp', src: '003154EE-5D7C-4A4A-80AF-3598C2F11D2C.jpeg', crop: { left: 145, top: 730, width: 410, height: 570 }, caption: '站在門口準備散步' },
   { out: 'mem_06.webp', src: '084D6755-ED81-4BA2-8EE5-E05478332AC3.jpeg', crop: { left: 55, top: 250, width: 400, height: 520 }, caption: '小時候的可愛模樣' },
   { out: 'mem_07.webp', src: '08C2546E-6D67-4855-9588-81730A7AD6FE.jpeg', crop: { left: 20, top: 20, width: 572, height: 572 }, caption: '在床上近距離看鏡頭' },
@@ -20,7 +21,7 @@ export const ALL_26_MEMORIES = [
   { out: 'mem_10.webp', src: '30E85894-1E1D-4A13-A4D1-19018468C648.jpeg', crop: { left: 270, top: 25, width: 340, height: 270 }, caption: '把頭靠著休息' },
   { out: 'mem_11.webp', src: '3E75B0A3-22EA-4B27-B8BA-DDE19AF0B000.jpeg', crop: { left: 60, top: 0, width: 490, height: 520 }, caption: '戴著粉紅甜甜圈頭套' },
   { out: 'mem_12.webp', src: '4F18328C-466D-46FE-B803-50F4895813F8.jpeg', crop: { left: 420, top: 770, width: 540, height: 700 }, caption: '被抱起來的可愛樣子' },
-  { out: 'mem_13.webp', src: '559E45C2-C2B0-4463-BF85-62DE7F6BF409.jpeg', crop: { left: 0, top: 210, width: 460, height: 580 }, caption: '出門兜風看鏡頭' },
+  { out: 'mem_13.webp', src: '559E45C2-C2B0-4463-BF85-62DE7F6BF409.jpeg', crop: { left: 0, top: 305, width: 460, height: 485 }, caption: '出門兜風看鏡頭' },
   { out: 'mem_14.webp', src: '60ED6A03-AB9B-4614-9A62-315AD7F07FA6.jpeg', crop: { left: 500, top: 760, width: 420, height: 560 }, caption: '在沙發旁探頭張望' },
   { out: 'mem_15.webp', src: '6F1DDD69-D865-471B-B2E2-7B5098787717.jpeg', crop: { left: 36, top: 36, width: 728, height: 728 }, caption: '蓋著白被子在沙發上睡覺' },
   { out: 'mem_16.webp', src: '858A9C1C-FFCE-4FEE-B156-D6D8B5BB9051.jpeg', crop: null, caption: '穿紅衣服抬頭看著你' },
@@ -40,13 +41,35 @@ async function main() {
   await mkdir(MEM_DIR, { recursive: true });
   let totalBytes = 0;
   for (const item of ALL_26_MEMORIES) {
-    let p = sharp(join(RAW_DIR, item.src)).rotate();
-    if (item.crop) p = p.extract(item.crop);
     const outPath = join(MEM_DIR, item.out);
-    await p
-      .resize({ width: 720, height: 720, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toFile(outPath);
+    if (item.fromReview) {
+      const cutout = await sharp(join(REVIEW_DIR, item.src))
+        .resize({ width: 620, height: 620, fit: 'inside', withoutEnlargement: true })
+        .png()
+        .toBuffer();
+      await sharp({
+        create: { width: 720, height: 720, channels: 4, background: { r: 248, g: 239, b: 226, alpha: 255 } }
+      })
+        .composite([{ input: cutout, gravity: 'center' }])
+        .webp({ quality: 82 })
+        .toFile(outPath);
+    } else {
+      let p = sharp(join(RAW_DIR, item.src)).rotate();
+      if (item.crop) p = p.extract(item.crop);
+      if (item.blurTopRight) {
+        const baseBuf = await p.png().toBuffer();
+        const blurPatch = await sharp(baseBuf)
+          .extract({ left: 170, top: 0, width: 290, height: 110 })
+          .blur(22)
+          .png()
+          .toBuffer();
+        p = sharp(baseBuf).composite([{ input: blurPatch, left: 170, top: 0 }]);
+      }
+      await p
+        .resize({ width: 720, height: 720, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toFile(outPath);
+    }
     const st = await stat(outPath);
     totalBytes += st.size;
   }

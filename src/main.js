@@ -56,6 +56,10 @@ const feedbackTypeSelect = document.getElementById('feedback-type');
 const feedbackMsgInput = document.getElementById('feedback-message');
 const feedbackCopyBtn = document.getElementById('feedback-copy-btn');
 const feedbackStatus = document.getElementById('feedback-status');
+const timeMenuBtn = document.getElementById('time-menu-btn');
+const timeDrawer = document.getElementById('time-drawer');
+const portraitGuard = document.getElementById('portrait-guard');
+const dismissPortraitBtn = document.getElementById('dismiss-portrait-btn');
 
 const memoryModal = document.getElementById('memory-modal');
 const memoryGrid = document.getElementById('memory-grid');
@@ -651,6 +655,37 @@ feedbackCopyBtn?.addEventListener('click', async () => {
 
 closeMemoryBtn.addEventListener('click', () => memoryModal.classList.add('hidden'));
 closeLightboxBtn.addEventListener('click', () => lightbox.classList.add('hidden'));
+
+// 支援 Esc 鍵與點擊背景遮罩關閉彈窗
+[memoryModal, feedbackModal, lightbox].forEach((modal) => {
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.add('hidden');
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!lightbox.classList.contains('hidden')) {
+    lightbox.classList.add('hidden');
+  } else if (!feedbackModal.classList.contains('hidden')) {
+    feedbackModal.classList.add('hidden');
+  } else if (!memoryModal.classList.contains('hidden')) {
+    memoryModal.classList.add('hidden');
+  } else if (timeDrawer && !timeDrawer.classList.contains('hidden')) {
+    timeDrawer.classList.add('hidden');
+    timeMenuBtn?.setAttribute('aria-expanded', 'false');
+  }
+});
+
+timeMenuBtn?.addEventListener('click', () => {
+  const isOpen = !timeDrawer.classList.contains('hidden');
+  timeDrawer.classList.toggle('hidden', isOpen);
+  timeMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+});
+
+dismissPortraitBtn?.addEventListener('click', () => {
+  portraitGuard?.classList.add('dismissed');
+});
 
 saveCustomBtn.addEventListener('click', async () => {
   const name = customNameInput.value.trim();

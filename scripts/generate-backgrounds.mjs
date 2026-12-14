@@ -113,11 +113,19 @@ const livingSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 100
     <rect x="405" y="456" width="72" height="64" rx="16" transform="rotate(9 441 488)" fill="#C9D8B6" stroke="#9EB386" stroke-width="2.5"/>
   </g>
 
-  <!-- QQ's Cozy Nest / Pet Bed (Left-center floor in front of sofa) -->
-  <g filter="url(#softShadow)" transform="translate(360, 685)">
-    <ellipse cx="105" cy="64" rx="108" ry="44" fill="#D9B496" stroke="#B68B6B" stroke-width="4"/>
-    <ellipse cx="105" cy="58" rx="92" ry="34" fill="#EED7C5"/>
-    <ellipse cx="105" cy="62" rx="72" ry="24" fill="#FFF4EA"/>
+  <!-- QQ's Cozy Nest / Plush Dog Bed (Left-center floor in front of sofa) -->
+  <g filter="url(#softShadow)" transform="translate(335, 655)">
+    <!-- Outer plush bolster rim -->
+    <ellipse cx="135" cy="78" rx="134" ry="56" fill="#C99770" stroke="#9F704B" stroke-width="4"/>
+    <ellipse cx="135" cy="68" rx="126" ry="48" fill="#E3B996"/>
+    <!-- Front dipping entrance -->
+    <path d="M55 96 Q135 122 215 96 Q195 112 135 115 Q75 112 55 96 Z" fill="#D5A680"/>
+    <!-- Soft inner cushion -->
+    <ellipse cx="135" cy="72" rx="94" ry="34" fill="#FFF4E6" stroke="#DFC3A8" stroke-width="3"/>
+    <!-- Cozy folded blanket corner inside nest -->
+    <path d="M72 64 Q108 50 144 64 Q126 84 88 84 Z" fill="#F6D5B8" opacity="0.85"/>
+    <!-- Little bone tag on front rim -->
+    <rect x="122" y="103" width="26" height="12" rx="5" fill="#FFFDF8" stroke="#B58967" stroke-width="2"/>
   </g>
 
   <!-- Upright Wooden Piano (Right) -->
