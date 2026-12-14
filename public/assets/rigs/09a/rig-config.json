@@ -1,0 +1,57 @@
+{
+  "width": 300,
+  "height": 430,
+  "mode": "upright",
+  "parts": [
+    {
+      "id": "tail",
+      "src": "./assets/rigs/09a/rig-tail.webp",
+      "leftPct": 17.67,
+      "topPct": 49.07,
+      "widthPct": 18.33,
+      "heightPct": 28.6,
+      "origin": "90% 70%",
+      "zIndex": 1
+    },
+    {
+      "id": "torso",
+      "src": "./assets/rigs/09a/rig-torso.webp",
+      "leftPct": 23.67,
+      "topPct": 29.77,
+      "widthPct": 49.67,
+      "heightPct": 63.02,
+      "origin": "50% 95%",
+      "zIndex": 2
+    },
+    {
+      "id": "earL",
+      "src": "./assets/rigs/09a/rig-earL.webp",
+      "leftPct": 17.67,
+      "topPct": 13.95,
+      "widthPct": 22,
+      "heightPct": 26.98,
+      "origin": "82% 22%",
+      "zIndex": 3
+    },
+    {
+      "id": "earR",
+      "src": "./assets/rigs/09a/rig-earR.webp",
+      "leftPct": 56.33,
+      "topPct": 13.95,
+      "widthPct": 22,
+      "heightPct": 26.98,
+      "origin": "18% 22%",
+      "zIndex": 3
+    },
+    {
+      "id": "head",
+      "src": "./assets/rigs/09a/rig-head.webp",
+      "leftPct": 26,
+      "topPct": 8.84,
+      "widthPct": 43.67,
+      "heightPct": 35.35,
+      "origin": "50% 85%",
+      "zIndex": 4
+    }
+  ]
+}

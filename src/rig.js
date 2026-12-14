@@ -1,7 +1,34 @@
-export async function loadRigConfig() {
-  const res = await fetch('./assets/rig/rig-config.json');
-  if (!res.ok) throw new Error('無法載入 2D 骨架設定');
-  return res.json();
+const rigCache = new Map();
+let manifestCache = null;
+
+export const POSE_TO_RIG_IDS = {
+  greet: ['04', '05', '09a', '24', '26a'],
+  sofa: ['09a', '09b', '09c', '09d', '11', '20'],
+  nest: ['09b', '10', '20'],
+  pet: ['17', '08', '12'],
+  sleepSide: ['03'],
+  sleepCurl: ['09b', '10', '20'],
+  walk: ['01', '05', '22']
+};
+
+export async function loadAllRigManifest() {
+  if (manifestCache) return manifestCache;
+  const res = await fetch('./assets/rigs/manifest.json');
+  if (!res.ok) throw new Error('無法載入 2D 骨架清單');
+  manifestCache = await res.json();
+  return manifestCache;
+}
+
+export async function loadRigById(id) {
+  if (rigCache.has(id)) return rigCache.get(id);
+  const manifest = await loadAllRigManifest();
+  const url = manifest[id];
+  if (!url) return null;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const cfg = await res.json();
+  rigCache.set(id, cfg);
+  return cfg;
 }
 
 export function renderPhotoRig(containerEl, config) {

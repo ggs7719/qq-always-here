@@ -14,13 +14,20 @@ import {
   createLivingActions,
   createParkActions
 } from './interactions.js';
-import { loadRigConfig, renderPhotoRig, setRigAnimation } from './rig.js';
+import {
+  loadAllRigManifest,
+  loadRigById,
+  POSE_TO_RIG_IDS,
+  renderPhotoRig,
+  setRigAnimation
+} from './rig.js';
 
 const stageEl = document.getElementById('stage');
 const sceneBgEl = document.getElementById('scene-bg');
 const petActorEl = document.getElementById('pet-actor');
 const petImgEl = document.getElementById('pet-img');
 const petRigEl = document.getElementById('pet-rig');
+const versionBadgeEl = document.getElementById('version-badge');
 const speechEl = document.getElementById('speech-bubble');
 const actionBarEl = document.getElementById('action-bar');
 const subMenuEl = document.getElementById('sub-menu');
@@ -62,15 +69,20 @@ function petName() {
   return getPetDisplayName(customPet);
 }
 
-function setPose(poseKey, animClass = 'anim-breathe', rigMode = 'idle') {
-  const useRig =
-    rigReady && !customPet?.imageDataUrl && (poseKey === 'pet' || poseKey === 'rig');
+async function setPose(poseKey, animClass = 'anim-breathe', rigMode = 'idle') {
+  const rigCandidates = POSE_TO_RIG_IDS[poseKey];
+  const canUseRig = rigReady && !customPet?.imageDataUrl && rigCandidates?.length > 0;
 
-  if (useRig) {
-    petImgEl.classList.add('hidden');
-    petRigEl.classList.remove('hidden');
-    setRigAnimation(petRigEl, rigMode);
-    petActorEl.classList.remove('custom-sticker');
+  if (canUseRig) {
+    const chosenId = pickRandom(rigCandidates);
+    const cfg = await loadRigById(chosenId);
+    if (cfg) {
+      petImgEl.classList.add('hidden');
+      petRigEl.classList.remove('hidden');
+      renderPhotoRig(petRigEl, cfg);
+      setRigAnimation(petRigEl, rigMode);
+      petActorEl.classList.remove('custom-sticker');
+    }
   } else {
     petRigEl.classList.add('hidden');
     petImgEl.classList.remove('hidden');
@@ -94,7 +106,7 @@ function movePetTo(anchorName) {
   const anchor = SCENES[currentScene].anchors[anchorName] || SCENES[currentScene].anchors.center;
   petActorEl.style.left = `${anchor.x}%`;
   petActorEl.style.top = `${anchor.y}%`;
-  petActorEl.style.transform = `translate(-50%, -62%) scale(${anchor.scale})`;
+  petActorEl.style.transform = `translate(-50%, -88%) scale(${anchor.scale})`;
 }
 
 function setSpeech(text) {
@@ -194,7 +206,7 @@ function applyTimeAndGreeting(isInitial = false) {
     zzzEl.classList.add('hidden');
     sleepChoicesEl.classList.add('hidden');
     movePetTo('center');
-    setPose(rigReady ? 'rig' : 'greet', 'anim-greet', 'happy');
+    setPose('greet', 'anim-greet', 'happy');
     setSpeech(`汪！${petName()} 跑過來迎接你，親切地叫。`);
     if (!isInitial) {
       soundManager.playBark(0);
@@ -448,14 +460,17 @@ resetQqBtn.addEventListener('click', () => {
 });
 
 // Init
+if (versionBadgeEl) {
+  versionBadgeEl.textContent = `v${__APP_VERSION__} (${__BUILD_SERIAL__})`;
+}
 if (customPet?.name) {
   gameTitleEl.textContent = `${petName()}一直都在`;
   customNameInput.value = customPet.name;
 }
 renderActionBar();
-loadRigConfig()
-  .then((cfg) => {
-    renderPhotoRig(petRigEl, cfg);
+loadAllRigManifest()
+  .then(async () => {
+    await loadRigById('17');
     rigReady = true;
     applyTimeAndGreeting(true);
   })
