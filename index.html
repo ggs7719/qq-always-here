@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QQ一直都在</title>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-title" id="game-title">QQ一直都在</span>
+        <span class="time-badge" id="time-badge">清醒日常</span>
+      </div>
+      <div class="top-controls">
+        <div class="time-preview-group" role="group" aria-label="時間預覽切換">
+          <button class="chip-btn active" data-time-mode="auto">現在</button>
+          <button class="chip-btn" data-time-mode="day">白天</button>
+          <button class="chip-btn" data-time-mode="nap">午睡</button>
+          <button class="chip-btn" data-time-mode="night">夜晚</button>
+        </div>
+        <button id="mute-btn" class="icon-text-btn" aria-pressed="false" title="切換聲音">
+          <span id="mute-icon">🔊</span>
+          <span id="mute-label">聲音開啟</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div id="stage" class="stage lighting-day">
+        <img id="scene-bg" class="scene-bg" src="./assets/bg-living.webp" alt="客廳背景" />
+        <div class="lighting-overlay" id="lighting-overlay"></div>
+
+        <!-- 公園遠景插畫狗（僅遇狗事件顯示） -->
+        <div id="other-dog" class="other-dog hidden" aria-hidden="true">
+          <svg viewBox="0 0 120 90" width="96" height="72">
+            <ellipse cx="60" cy="78" rx="34" ry="8" fill="rgba(0,0,0,0.14)"/>
+            <path d="M32 68 L32 46 Q32 34 46 34 L72 34 Q82 34 86 24 L94 20 Q99 20 98 28 L92 38 Q94 46 86 50 L84 68 L76 68 L76 52 L46 52 L46 68 Z" fill="#8C7A6B" stroke="#FFF" stroke-width="3"/>
+            <path d="M32 42 Q20 34 22 26" fill="none" stroke="#8C7A6B" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- 小球（拋接球動畫） -->
+        <div id="toy-ball" class="toy-ball hidden" aria-hidden="true">⚽</div>
+
+        <!-- 水波紋（喝水動畫） -->
+        <div id="water-ripple" class="water-ripple hidden" aria-hidden="true"></div>
+
+        <!-- QQ 主體（真實照片貼紙） -->
+        <button id="pet-actor" class="pet-actor anim-greet" type="button" aria-label="摸摸 QQ">
+          <img id="pet-img" class="pet-img" src="./assets/pose_greet_2.webp" alt="QQ" />
+          <div id="zzz-indicator" class="zzz-indicator hidden">Zzz</div>
+          <div id="hearts-layer" class="hearts-layer"></div>
+        </button>
+
+        <!-- 對話泡泡 -->
+        <div id="speech-bubble" class="speech-bubble" role="status" aria-live="polite">
+          汪！QQ 跑過來迎接你，親切地叫。
+        </div>
+
+        <!-- 睡覺三選浮層 -->
+        <div id="sleep-choices" class="sleep-choices hidden">
+          <button class="choice-btn" data-sleep-action="watch">👀 安靜看牠睡</button>
+          <button class="choice-btn" data-sleep-action="pet">🤍 輕輕摸牠</button>
+          <button class="choice-btn" data-sleep-action="wake">☀️ 叫醒陪玩</button>
+        </div>
+
+        <!-- 子選單（餵食三選 / 撫摸二選） -->
+        <div id="sub-menu" class="sub-menu hidden"></div>
+      </div>
+    </main>
+
+    <nav id="action-bar" class="action-bar" aria-label="互動選單"></nav>
+
+    <!-- 回憶角落與更換寵物彈窗 -->
+    <div id="memory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="memory-title">回憶角落</h2>
+          <button id="close-memory-btn" class="close-btn" type="button">關閉</button>
+        </div>
+        <div class="modal-body">
+          <section class="memory-gallery-section">
+            <p class="section-hint">點選照片可以放大觀看，這裡只有 QQ 的樣子。</p>
+            <div id="memory-grid" class="memory-grid"></div>
+          </section>
+
+          <hr class="divider" />
+
+          <section class="custom-pet-section">
+            <h3>換成自己的毛孩</h3>
+            <p class="privacy-note">
+              🔒 <strong>隱私說明：</strong>您上傳的照片與名字<strong>只會儲存在您自己的瀏覽器中</strong>（localStorage），不會上傳到任何伺服器。
+            </p>
+            <div class="custom-form">
+              <label class="field">
+                <span>毛孩名字</span>
+                <input id="custom-name-input" type="text" maxlength="16" placeholder="例如：小花、豆豆" />
+              </label>
+              <label class="field">
+                <span>上傳照片（1 張起即可遊玩）</span>
+                <input id="custom-photo-input" type="file" accept="image/*" />
+              </label>
+              <div class="custom-actions">
+                <button id="save-custom-btn" class="primary-btn" type="button">套用我的毛孩</button>
+                <button id="reset-qq-btn" class="secondary-btn" type="button">一鍵回到 QQ</button>
+              </div>
+              <p id="custom-status" class="custom-status"></p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 放大看圖燈箱 -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+      <div class="lightbox-inner">
+        <img id="lightbox-img" src="" alt="" />
+        <p id="lightbox-caption"></p>
+        <button id="close-lightbox-btn" class="primary-btn" type="button">回到相簿</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
