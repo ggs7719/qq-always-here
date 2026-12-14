@@ -136,17 +136,21 @@ function showSubMenu(items) {
   subMenuEl.classList.remove('hidden');
 }
 
-function spawnHearts(count = 5) {
+function spawnParticles(emoji, count = 5) {
   for (let i = 0; i < count; i++) {
     const h = document.createElement('span');
     h.className = 'heart-particle';
-    h.textContent = '💛';
+    h.textContent = emoji;
     h.style.left = `${22 + Math.random() * 56}%`;
     h.style.top = `${15 + Math.random() * 35}%`;
     h.style.animationDelay = `${i * 0.12}s`;
     heartsLayerEl.appendChild(h);
     setTimeout(() => h.remove(), 1600);
   }
+}
+
+function spawnHearts(count = 5) {
+  spawnParticles('💛', count);
 }
 
 function clearTimersAndEffects() {
@@ -222,9 +226,34 @@ const interactionCtx = {
     sleepChoicesEl.classList.add('hidden');
     machineState = 'interacting';
     movePetTo('foodBowl');
-    setPose('greet', 'anim-eat');
-    soundManager.playSoftTone(420, 0.08);
-    setSpeech(`${petName()} 開心地在鋼琴下的碗邊吃著${foodName}。`);
+
+    if (foodName === '雞肉') {
+      // 雞肉：興奮跳躍 + 親切叫一聲 + 金色星星與雞肉特效
+      setPose('greet', 'anim-greet', 'happy');
+      soundManager.playBark(0);
+      spawnParticles('🍗', 4);
+      setTimeout(() => spawnParticles('✨', 4), 250);
+      setSpeech(`${petName()} 聞到香噴噴的雞肉，眼睛亮晶晶地大口吃起來！`);
+      setTimeout(() => {
+        if (machineState === 'interacting') setPose('greet', 'anim-eat', 'happy');
+      }, 950);
+    } else if (foodName === '罐頭') {
+      // 罐頭：瞇眼享受 + 雙重愉悅音效 + 愛心與罐頭特效
+      setPose('pet', 'anim-eat', 'happy');
+      soundManager.playSoftTone(587, 0.1, 0.08);
+      setTimeout(() => soundManager.playSoftTone(784, 0.14, 0.08), 140);
+      spawnParticles('🥫', 3);
+      setTimeout(() => spawnParticles('💛', 5), 220);
+      setSpeech(`${petName()} 吃著香濃的罐頭，開心到連耳朵都在跟著晃動！`);
+    } else {
+      // 飼料：咔滋咔滋低頭進食 + 飽足搖尾巴
+      setPose('walk', 'anim-eat', 'idle');
+      soundManager.playSoftTone(420, 0.08, 0.07);
+      setTimeout(() => soundManager.playSoftTone(460, 0.08, 0.07), 180);
+      spawnParticles('🥣', 3);
+      setTimeout(() => spawnParticles('✨', 3), 300);
+      setSpeech(`${petName()} 咔滋咔滋地把飼料吃得乾乾淨淨，滿足地搖搖尾巴。`);
+    }
   },
   doDrink() {
     clearTimersAndEffects();

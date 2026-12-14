@@ -405,7 +405,23 @@ body {
   z-index: 6;
 }
 
-.sleep-choices,
+.sleep-choices {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  background: rgba(255, 253, 249, 0.94);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  z-index: 7;
+  max-width: 44%;
+}
+
 .sub-menu {
   position: absolute;
   left: 50%;

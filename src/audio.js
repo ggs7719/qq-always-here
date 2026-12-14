@@ -36,7 +36,7 @@ class SoundManager {
       if (AudioCtx) {
         this.ctx = new AudioCtx();
         this.bgmGain = this.ctx.createGain();
-        this.bgmGain.gain.value = this.muted ? 0 : 0.16;
+        this.bgmGain.gain.value = this.muted ? 0 : 0.45;
         this.bgmGain.connect(this.ctx.destination);
       }
     }
@@ -52,7 +52,7 @@ class SoundManager {
   setMuted(muted) {
     this.muted = Boolean(muted);
     if (this.bgmGain && this.ctx) {
-      this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.16, this.ctx.currentTime, 0.08);
+      this.bgmGain.gain.setTargetAtTime(this.muted ? 0 : 0.45, this.ctx.currentTime, 0.08);
     }
   }
 
@@ -100,12 +100,12 @@ class SoundManager {
     if (step % 4 === 0) {
       const chord = LIVING_CHORDS[Math.floor(step / 4) % LIVING_CHORDS.length];
       for (const freq of chord) {
-        this.triggerNote(freq, now, 1.9, 0.08, 'sine', 780);
+        this.triggerNote(freq, now, 1.9, 0.16, 'sine', 1300);
       }
     }
     const mel = LIVING_MELODY[step];
     if (mel) {
-      this.triggerNote(mel, now, 0.85, 0.045, 'triangle', 1100);
+      this.triggerNote(mel, now, 0.9, 0.11, 'triangle', 1600);
     }
   }
 
@@ -114,14 +114,14 @@ class SoundManager {
     const chord = PARK_CHORDS[Math.floor(step / 4) % PARK_CHORDS.length];
     // 輕快撥弦分解和弦
     const arpFreq = chord[step % chord.length];
-    this.triggerNote(arpFreq, now, 0.24, 0.085, 'triangle', 1800);
+    this.triggerNote(arpFreq, now, 0.25, 0.17, 'triangle', 2400);
 
     if (step % 4 === 0) {
-      this.triggerNote(chord[0] / 2, now, 0.45, 0.09, 'sine', 600);
+      this.triggerNote(chord[0] / 2, now, 0.45, 0.18, 'sine', 900);
     }
     const mel = PARK_MELODY[step];
     if (mel && step % 2 === 0) {
-      this.triggerNote(mel, now, 0.28, 0.075, 'sine', 2400);
+      this.triggerNote(mel, now, 0.3, 0.15, 'sine', 2800);
     }
   }
 
