@@ -214,7 +214,7 @@ body {
   background: transparent;
   padding: 0;
   border: none;
-  width: clamp(190px, 26%, 300px);
+  width: clamp(155px, 21%, 245px);
   transition: left 0.85s ease-in-out, top 0.85s ease-in-out, transform 0.6s ease;
   z-index: 4;
   touch-action: none;
@@ -612,8 +612,8 @@ body {
 
 .memory-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
 }
 
 .memory-item {
@@ -765,7 +765,7 @@ body.immersive-fs .stage {
     font-weight: 700;
   }
   .pet-actor {
-    width: clamp(160px, 42%, 230px);
+    width: clamp(135px, 34%, 190px);
   }
   .action-bar {
     grid-auto-flow: row;
@@ -814,7 +814,7 @@ body.immersive-fs .stage {
     font-size: 0.82rem;
   }
   .pet-actor {
-    width: clamp(110px, 18%, 175px);
+    width: clamp(96px, 15%, 148px);
   }
   .sleep-choices {
     right: 10px;

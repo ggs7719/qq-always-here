@@ -5,41 +5,37 @@ import sharp from 'sharp';
 
 const REVIEW_DIR = fileURLToPath(new URL('../qq-cutouts-review/', import.meta.url));
 const RIGS_DIR = fileURLToPath(new URL('../public/assets/rigs/', import.meta.url));
-const RIG_17_JSON = fileURLToPath(new URL('../public/assets/rig/rig-config.json', import.meta.url));
-const GENERATED_MANIFEST_JS = fileURLToPath(new URL('../src/rig-manifest.js', import.meta.url));
+const BALL_OUT = fileURLToPath(new URL('../public/assets/pose_ball.webp', import.meta.url));
 
-// front2: 正面坐姿，拆成「身體」與「頭部」兩層（僅頸部交界柔邊，外緣完全不裁切，無重影無破圖）
-// intact: 側面／趴姿／叼球／角度照，保留完整單層主體搭配骨架呼吸／輕晃動畫（零破圖零重影，且載入極快）
-// keep17: 保留已精調的 17 號 5 部位骨架
 const TARGETS = [
-  { id: '01', file: '01_IMG_5581_walk.png', mode: 'intact' },
-  { id: '02', file: '02_IMG_5582_sleep_paw.png', mode: 'intact' },
-  { id: '03', file: '03_IMG_5583_sleep_side.png', mode: 'intact' },
-  { id: '04', file: '04_IMG_5584_smile.png', mode: 'front2', neckRatio: 0.42 },
-  { id: '05', file: '05_003154EE_leash.png', mode: 'intact' },
-  { id: '06', file: '06_084D6755_puppy.png', mode: 'front2', neckRatio: 0.48 },
-  { id: '07', file: '07_08C2546E_closeup.png', mode: 'front2', neckRatio: 0.43 },
-  { id: '08', file: '08_1797F8B4_held.png', mode: 'front2', neckRatio: 0.44 },
-  { id: '09a', file: '09a_1D18001F_sofa_sit.png', mode: 'front2', neckRatio: 0.40 },
-  { id: '09b', file: '09b_1D18001F_sofa_lie.png', mode: 'intact' },
-  { id: '09c', file: '09c_1D18001F_sofa_stand.png', mode: 'intact' },
-  { id: '09d', file: '09d_1D18001F_sofa_front.png', mode: 'front2', neckRatio: 0.42 },
-  { id: '10', file: '10_30E85894_rest.png', mode: 'intact' },
-  { id: '11', file: '11_3E75B0A3_donut.png', mode: 'intact' },
-  { id: '12', file: '12_4F18328C_belly.png', mode: 'front2', neckRatio: 0.36 },
-  { id: '13', file: '13_559E45C2_car.png', mode: 'front2', neckRatio: 0.44 },
-  { id: '14', file: '14_60ED6A03_table.png', mode: 'intact' },
-  { id: '16', file: '16_858A9C1C_red_stand.png', mode: 'intact' },
+  { id: '01', file: '01_IMG_5581_walk.png', mode: 'upright' },
+  { id: '02', file: '02_IMG_5582_sleep_paw.png', mode: 'sideSleep' },
+  { id: '03', file: '03_IMG_5583_sleep_side.png', mode: 'sideSleep' },
+  { id: '04', file: '04_IMG_5584_smile.png', mode: 'upright' },
+  { id: '05', file: '05_003154EE_leash.png', mode: 'upright' },
+  { id: '06', file: '06_084D6755_puppy.png', mode: 'upright' },
+  { id: '07', file: '07_08C2546E_closeup.png', mode: 'upright' },
+  { id: '08', file: '08_1797F8B4_held.png', mode: 'upright' },
+  { id: '09a', file: '09a_1D18001F_sofa_sit.png', mode: 'upright' },
+  { id: '09b', file: '09b_1D18001F_sofa_lie.png', mode: 'lying' },
+  { id: '09c', file: '09c_1D18001F_sofa_stand.png', mode: 'upright' },
+  { id: '09d', file: '09d_1D18001F_sofa_front.png', mode: 'upright' },
+  { id: '10', file: '10_30E85894_rest.png', mode: 'lying' },
+  { id: '11', file: '11_3E75B0A3_donut.png', mode: 'upright' },
+  { id: '12', file: '12_4F18328C_belly.png', mode: 'upright' },
+  { id: '13', file: '13_559E45C2_car.png', mode: 'upright' },
+  { id: '14', file: '14_60ED6A03_table.png', mode: 'upright' },
+  { id: '16', file: '16_858A9C1C_red_stand.png', mode: 'upright' },
   { id: '17', file: '17_8F6D6A6D_pet_squint.png', mode: 'keep17' },
-  { id: '18', file: '18_9883D47A_bee.png', mode: 'intact' },
-  { id: '19', file: '19_9ACD6E4A_toy.png', mode: 'intact' },
-  { id: '21', file: '21_C03CA376_bandana.png', mode: 'intact' },
-  { id: '22', file: '22_CAD2B8F1_outdoor.png', mode: 'intact' },
-  { id: '23', file: '23_CDB68389_ball.png', mode: 'intact' },
-  { id: '24', file: '24_D171D2B6_sit_floor.png', mode: 'front2', neckRatio: 0.45 },
-  { id: '25', file: '25_EBAF570D_stretch.png', mode: 'intact' },
-  { id: '26a', file: '26a_FD7CC202_bowtie_sit.png', mode: 'front2', neckRatio: 0.44 },
-  { id: '26b', file: '26b_FD7CC202_bowtie_salon.png', mode: 'front2', neckRatio: 0.44 }
+  { id: '18', file: '18_9883D47A_bee.png', mode: 'upright' },
+  { id: '19', file: '19_9ACD6E4A_toy.png', mode: 'lying' },
+  { id: '21', file: '21_C03CA376_bandana.png', mode: 'lying' },
+  { id: '22', file: '22_CAD2B8F1_outdoor.png', mode: 'upright' },
+  { id: '23', file: '23_CDB68389_ball.png', mode: 'standLeft' },
+  { id: '24', file: '24_D171D2B6_sit_floor.png', mode: 'upright' },
+  { id: '25', file: '25_EBAF570D_stretch.png', mode: 'lying' },
+  { id: '26a', file: '26a_FD7CC202_bowtie_sit.png', mode: 'upright' },
+  { id: '26b', file: '26b_FD7CC202_bowtie_salon.png', mode: 'upright' }
 ];
 
 async function findAlphaBounds(pngBuf, width, height) {
@@ -47,7 +43,7 @@ async function findAlphaBounds(pngBuf, width, height) {
   let minX = width, minY = height, maxX = 0, maxY = 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (data[y * width + x] > 20) {
+      if (data[y * width + x] > 25) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
@@ -55,43 +51,58 @@ async function findAlphaBounds(pngBuf, width, height) {
       }
     }
   }
-  if (maxX <= minX || maxY <= minY) return { bx: 0, by: 0, bw: width, bh: height };
+  if (maxX <= minX || maxY <= minY) {
+    return { bx: 0, by: 0, bw: width, bh: height };
+  }
   return { bx: minX, by: minY, bw: maxX - minX + 1, bh: maxY - minY + 1 };
 }
 
-/**
- * 僅針對單一水平線（頭部底緣）做柔和過渡，其餘外緣 100% 保留不裁切
- */
-async function sliceHeadWithSoftBottom(srcBuf, box, outPath, fadePx = 14) {
-  const cropped = await sharp(srcBuf).extract(box).ensureAlpha().png().toBuffer();
-  const { data, info } = await sharp(cropped).raw().toBuffer({ resolveWithObject: true });
-  const buf = Buffer.from(data);
-  const startFadeY = Math.max(0, info.height - fadePx);
-  for (let y = startFadeY; y < info.height; y++) {
-    const factor = 1 - (y - startFadeY) / fadePx;
-    for (let x = 0; x < info.width; x++) {
-      const idx = (y * info.width + x) * 4 + 3;
-      buf[idx] = Math.round(buf[idx] * Math.max(0, factor));
-    }
-  }
-  await sharp(buf, { raw: { width: info.width, height: info.height, channels: 4 } })
-    .webp({ quality: 82, alphaQuality: 88 })
+async function slicePart(srcBuf, box, outPath, featherPx = 8) {
+  const left = Math.max(0, Math.round(box.left));
+  const top = Math.max(0, Math.round(box.top));
+  const width = Math.max(4, Math.round(box.width));
+  const height = Math.max(4, Math.round(box.height));
+
+  const cropped = await sharp(srcBuf)
+    .extract({ left, top, width, height })
+    .ensureAlpha()
+    .png()
+    .toBuffer();
+
+  const f = Math.min(featherPx, Math.floor(Math.min(width, height) / 5));
+  const svgMask = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+    <defs><filter id="f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f}"/></filter></defs>
+    <rect x="${f}" y="${f}" width="${Math.max(1, width - f * 2)}" height="${Math.max(1, height - f * 2)}" rx="${f * 2}" fill="#fff" filter="url(#f)"/>
+  </svg>`;
+  const maskBuf = await sharp(Buffer.from(svgMask)).png().toBuffer();
+
+  await sharp(cropped)
+    .composite([{ input: maskBuf, blend: 'dest-in' }])
+    .webp({ quality: 86, alphaQuality: 90 })
     .toFile(outPath);
+
+  return { left, top, width, height };
+}
+
+function clampBox(left, top, width, height, maxW, maxH) {
+  const l = Math.max(0, Math.min(maxW - 4, Math.round(left)));
+  const t = Math.max(0, Math.min(maxH - 4, Math.round(top)));
+  const w = Math.max(4, Math.min(maxW - l, Math.round(width)));
+  const h = Math.max(4, Math.min(maxH - t, Math.round(height)));
+  return { left: l, top: t, width: w, height: h };
 }
 
 async function buildRig(target) {
   if (target.mode === 'keep17') {
-    const { readFile } = await import('node:fs/promises');
-    return { id: '17', cfg: JSON.parse(await readFile(RIG_17_JSON, 'utf8')) };
+    return { id: '17', configUrl: './assets/rig/rig-config.json' };
   }
 
   const outSubdir = join(RIGS_DIR, target.id);
   await mkdir(outSubdir, { recursive: true });
 
-  // 縮放至最大 440px（符合螢幕顯示大小，大幅加快載入速度）
-  const baseBuf = await sharp(join(REVIEW_DIR, target.file))
-    .trim()
-    .resize({ width: 440, height: 440, fit: 'inside', withoutEnlargement: true })
+  const srcPath = join(REVIEW_DIR, target.file);
+  const baseBuf = await sharp(srcPath)
+    .resize({ width: 640, height: 640, fit: 'inside', withoutEnlargement: true })
     .ensureAlpha()
     .png()
     .toBuffer();
@@ -99,82 +110,77 @@ async function buildRig(target) {
   const meta = await sharp(baseBuf).metadata();
   const W = meta.width;
   const H = meta.height;
+  const { bx, by, bw, bh } = await findAlphaBounds(baseBuf, W, H);
 
-  const parts = [];
-
-  if (target.mode === 'front2') {
-    const { by, bh } = await findAlphaBounds(baseBuf, W, H);
-    const neckY = Math.round(by + bh * target.neckRatio);
-    const headBottom = Math.min(H, neckY + 14);
-    const torsoTop = Math.max(0, neckY - 4);
-
-    await sliceHeadWithSoftBottom(
-      baseBuf,
-      { left: 0, top: 0, width: W, height: headBottom },
-      join(outSubdir, 'rig-head.webp'),
-      14
-    );
-    await sharp(baseBuf)
-      .extract({ left: 0, top: torsoTop, width: W, height: H - torsoTop })
-      .webp({ quality: 82, alphaQuality: 88 })
-      .toFile(join(outSubdir, 'rig-torso.webp'));
-
-    parts.push({
-      id: 'torso',
-      src: `./assets/rigs/${target.id}/rig-torso.webp`,
-      leftPct: 0,
-      topPct: Number(((torsoTop / H) * 100).toFixed(2)),
-      widthPct: 100,
-      heightPct: Number((((H - torsoTop) / H) * 100).toFixed(2)),
-      origin: '50% 95%',
-      zIndex: 2
-    });
-    parts.push({
-      id: 'head',
-      src: `./assets/rigs/${target.id}/rig-head.webp`,
-      leftPct: 0,
-      topPct: 0,
-      widthPct: 100,
-      heightPct: Number(((headBottom / H) * 100).toFixed(2)),
-      origin: '50% 88%',
-      zIndex: 4
-    });
+  let partDefs = [];
+  if (target.mode === 'upright') {
+    partDefs = [
+      { id: 'tail', box: clampBox(bx, by + bh * 0.48, bw * 0.30, bh * 0.34, W, H), origin: '90% 70%', zIndex: 1 },
+      { id: 'torso', box: clampBox(bx + bw * 0.10, by + bh * 0.25, bw * 0.82, bh * 0.75, W, H), origin: '50% 95%', zIndex: 2 },
+      { id: 'earL', box: clampBox(bx, by + bh * 0.06, bw * 0.36, bh * 0.32, W, H), origin: '82% 22%', zIndex: 3 },
+      { id: 'earR', box: clampBox(bx + bw * 0.64, by + bh * 0.06, bw * 0.36, bh * 0.32, W, H), origin: '18% 22%', zIndex: 3 },
+      { id: 'head', box: clampBox(bx + bw * 0.14, by, bw * 0.72, bh * 0.42, W, H), origin: '50% 85%', zIndex: 4 }
+    ];
+  } else if (target.mode === 'sideSleep') {
+    partDefs = [
+      { id: 'torso', box: clampBox(bx, by + bh * 0.05, bw * 0.72, bh * 0.95, W, H), origin: '50% 80%', zIndex: 2 },
+      { id: 'head', box: clampBox(bx + bw * 0.45, by, bw * 0.55, bh * 0.72, W, H), origin: '25% 75%', zIndex: 4 }
+    ];
+  } else if (target.mode === 'standLeft') {
+    // 頭在左側、身體與尾巴在右側（如 23_CDB68389_ball）
+    partDefs = [
+      { id: 'tail', box: clampBox(bx + bw * 0.78, by + bh * 0.15, bw * 0.22, bh * 0.34, W, H), origin: '15% 75%', zIndex: 1 },
+      { id: 'torso', box: clampBox(bx + bw * 0.22, by + bh * 0.18, bw * 0.72, bh * 0.82, W, H), origin: '50% 95%', zIndex: 2 },
+      { id: 'head', box: clampBox(bx, by, bw * 0.54, bh * 0.72, W, H), origin: '72% 65%', zIndex: 4 }
+    ];
   } else {
-    // intact: 完整無切線單層主體（零重影零破圖）
-    await sharp(baseBuf)
-      .webp({ quality: 82, alphaQuality: 88 })
-      .toFile(join(outSubdir, 'rig-torso.webp'));
+    partDefs = [
+      { id: 'torso', box: clampBox(bx, by + bh * 0.22, bw, bh * 0.78, W, H), origin: '50% 85%', zIndex: 2 },
+      { id: 'earL', box: clampBox(bx + bw * 0.04, by + bh * 0.04, bw * 0.32, bh * 0.35, W, H), origin: '82% 22%', zIndex: 3 },
+      { id: 'earR', box: clampBox(bx + bw * 0.62, by + bh * 0.04, bw * 0.32, bh * 0.35, W, H), origin: '18% 22%', zIndex: 3 },
+      { id: 'head', box: clampBox(bx + bw * 0.15, by, bw * 0.70, bh * 0.52, W, H), origin: '50% 85%', zIndex: 4 }
+    ];
+  }
 
-    parts.push({
-      id: 'torso',
-      src: `./assets/rigs/${target.id}/rig-torso.webp`,
-      leftPct: 0,
-      topPct: 0,
-      widthPct: 100,
-      heightPct: 100,
-      origin: '50% 92%',
-      zIndex: 2
+  const configParts = [];
+  for (const p of partDefs) {
+    const fileName = `rig-${p.id}.webp`;
+    const actual = await slicePart(baseBuf, p.box, join(outSubdir, fileName), 8);
+    configParts.push({
+      id: p.id,
+      src: `./assets/rigs/${target.id}/${fileName}`,
+      leftPct: Number(((actual.left / W) * 100).toFixed(2)),
+      topPct: Number(((actual.top / H) * 100).toFixed(2)),
+      widthPct: Number(((actual.width / W) * 100).toFixed(2)),
+      heightPct: Number(((actual.height / H) * 100).toFixed(2)),
+      origin: p.origin,
+      zIndex: p.zIndex
     });
   }
 
-  const cfg = { width: W, height: H, mode: target.mode, parts };
+  const cfg = { width: W, height: H, mode: target.mode, parts: configParts };
   await writeFile(join(outSubdir, 'rig-config.json'), JSON.stringify(cfg, null, 2));
-  return { id: target.id, cfg };
+  console.log(`Built 2D rig [${target.id}] (${target.mode}) -> ${partDefs.length} parts`);
+  return { id: target.id, configUrl: `./assets/rigs/${target.id}/rig-config.json` };
 }
 
 async function main() {
   await mkdir(RIGS_DIR, { recursive: true });
-  const rigMap = {};
+  const manifest = {};
   for (const t of TARGETS) {
     const res = await buildRig(t);
-    rigMap[res.id] = res.cfg;
-    console.log(`Built clean rig [${t.id}] (${t.mode})`);
+    manifest[res.id] = res.configUrl;
   }
+  await writeFile(join(RIGS_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2));
 
-  // 直接內嵌進 src/rig-manifest.js，省去所有 rig-config.json 網路請求
-  const jsOut = `// Auto-generated by scripts/build-all-rigs.mjs\nexport const RIG_CONFIGS = ${JSON.stringify(rigMap)};\n`;
-  await writeFile(GENERATED_MANIFEST_JS, jsOut);
-  console.log(`Done! Built ${TARGETS.length} clean rigs & generated src/rig-manifest.js`);
+  // 同步將原圖完整去背的 23_CDB68389_ball.png 更新至 pose_ball.webp
+  await sharp(join(REVIEW_DIR, '23_CDB68389_ball.png'))
+    .trim()
+    .resize({ width: 520, height: 520, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 88, alphaQuality: 92 })
+    .toFile(BALL_OUT);
+
+  console.log(`Done! Built ${TARGETS.length} 2D photo rigs & updated pose_ball.webp.`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

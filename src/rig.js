@@ -1,4 +1,5 @@
-import { RIG_CONFIGS } from './rig-manifest.js';
+const rigCache = new Map();
+let manifestCache = null;
 
 export const POSE_TO_RIG_IDS = {
   greet: ['04', '05', '06', '07', '09a', '12', '13', '16', '18', '24', '26a', '26b'],
@@ -11,22 +12,29 @@ export const POSE_TO_RIG_IDS = {
   walk: ['01', '05', '09c', '22']
 };
 
-export function getRigById(id) {
-  return RIG_CONFIGS[id] || null;
+export async function loadAllRigManifest() {
+  if (manifestCache) return manifestCache;
+  const res = await fetch('./assets/rigs/manifest.json');
+  if (!res.ok) throw new Error('無法載入 2D 骨架清單');
+  manifestCache = await res.json();
+  return manifestCache;
 }
 
-export function preloadRigImages(id) {
-  const cfg = RIG_CONFIGS[id];
-  if (!cfg) return;
-  for (const part of cfg.parts) {
-    const img = new Image();
-    img.src = part.src;
-  }
+export async function loadRigById(id) {
+  if (rigCache.has(id)) return rigCache.get(id);
+  const manifest = await loadAllRigManifest();
+  const url = manifest[id];
+  if (!url) return null;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const cfg = await res.json();
+  rigCache.set(id, cfg);
+  return cfg;
 }
 
-export async function renderPhotoRig(containerEl, config) {
-  const frag = document.createDocumentFragment();
-  const decodeTasks = [];
+export function renderPhotoRig(containerEl, config) {
+  containerEl.innerHTML = '';
+  containerEl.style.aspectRatio = `${config.width} / ${config.height}`;
 
   for (const part of config.parts) {
     const img = document.createElement('img');
@@ -40,17 +48,8 @@ export async function renderPhotoRig(containerEl, config) {
     img.style.height = `${part.heightPct}%`;
     img.style.transformOrigin = part.origin;
     img.style.zIndex = String(part.zIndex);
-    frag.appendChild(img);
-    if (typeof img.decode === 'function') {
-      decodeTasks.push(img.decode().catch(() => {}));
-    }
+    containerEl.appendChild(img);
   }
-
-  // 等待全部圖層解碼完成再一次替換，避免半載入閃爍或破圖
-  await Promise.all(decodeTasks);
-  containerEl.innerHTML = '';
-  containerEl.style.aspectRatio = `${config.width} / ${config.height}`;
-  containerEl.appendChild(frag);
 }
 
 export function setRigAnimation(containerEl, mode = 'idle') {
