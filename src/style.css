@@ -226,7 +226,8 @@ body {
   cursor: grabbing;
 }
 
-.pet-img {
+.pet-img,
+.pet-video-canvas {
   width: 100%;
   height: auto;
   display: block;

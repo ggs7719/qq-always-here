@@ -1,6 +1,6 @@
 {
   "name": "qq-always-here",
-  "version": "0.1.12",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "@imgly/background-removal-node": "^1.4.5",
+    "ffmpeg-static": "^5.3.0",
     "gifenc": "^1.0.3",
     "sharp": "^0.33.5",
     "vite": "^6.0.0",

@@ -1,3 +1,19 @@
+export const POSE_TO_VIDEO_IDS = {
+  greet: ['v01', 'v02', 'v04', 'v05', 'v08', 'v09', 'v12', 'v14', 'v15', 'v21', 'v25', 'v26'],
+  feedChicken: ['v01', 'v26'],
+  feedCan: ['v19', 'v07'],
+  feedKibble: ['v17', 'v26'],
+  drink: ['v17', 'v26'],
+  pet: ['v07', 'v19', 'v03', 'v24'],
+  belly: ['v20'],
+  sofa: ['v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10', 'v12', 'v14', 'v15', 'v18', 'v24', 'v25'],
+  nest: ['v06', 'v10', 'v16', 'v18'],
+  sleepSide: ['v28', 'v29', 'v16'],
+  sleepCurl: ['v27', 'v29'],
+  walk: ['v13', 'v17', 'v21', 'v22', 'v23'],
+  ball: ['v11']
+};
+
 export const DEFAULT_POSES = {
   greet: ['./assets/pose_greet_2.webp', './assets/pose_sofa.webp'],
   sofa: ['./assets/pose_sofa.webp', './assets/pose_sofa_2.webp'],

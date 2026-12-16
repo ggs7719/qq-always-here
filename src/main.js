@@ -1,7 +1,9 @@
 import './style.css';
 import { getTimeState } from './time.js';
 import { soundManager } from './audio.js';
-import { DEFAULT_POSES, MEMORY_PHOTOS, SCENES } from './scenes.js';
+import { DEFAULT_POSES, MEMORY_PHOTOS, POSE_TO_VIDEO_IDS, SCENES } from './scenes.js';
+import { VideoManager } from './video-manager.js';
+import { StackedVideoPlayer } from './stacked-video-player.js';
 import {
   loadCustomPet,
   saveCustomPet,
@@ -27,6 +29,7 @@ const sceneBgEl = document.getElementById('scene-bg');
 const petActorEl = document.getElementById('pet-actor');
 const petImgEl = document.getElementById('pet-img');
 const petRigEl = document.getElementById('pet-rig');
+const petCanvasEl = document.getElementById('pet-canvas');
 const versionBadgeEl = document.getElementById('version-badge');
 const speechEl = document.getElementById('speech-bubble');
 const actionBarEl = document.getElementById('action-bar');
@@ -74,12 +77,38 @@ let machineState = 'awake'; // awake | nap | night | interacting
 let customPet = loadCustomPet();
 let companionTimer = null;
 let rigReady = false;
+let videoReady = false;
+const videoManager = new VideoManager();
+const videoPlayer = petCanvasEl ? new StackedVideoPlayer(petCanvasEl) : null;
 
 function petName() {
   return getPetDisplayName(customPet);
 }
 
 async function setPose(poseKey, animClass = 'anim-breathe', rigMode = 'idle') {
+  const videoCandidates = POSE_TO_VIDEO_IDS[poseKey];
+  const canUseVideo = videoReady && videoPlayer && !customPet?.imageDataUrl && videoCandidates?.length > 0;
+
+  if (canUseVideo) {
+    const chosenId = videoManager.pickReadyId(videoCandidates);
+    const meta = videoManager.getMeta(chosenId);
+    const url = videoManager.getCachedUrl(chosenId) || (await videoManager.loadVideo(chosenId));
+    if (url && meta) {
+      petImgEl.classList.add('hidden');
+      petRigEl.classList.add('hidden');
+      petCanvasEl.classList.remove('hidden');
+      petActorEl.classList.remove('custom-sticker');
+      await videoPlayer.play(url, meta.width, meta.height);
+      petActorEl.classList.remove('anim-breathe', 'anim-greet', 'anim-eat', 'anim-chase');
+      if (animClass) {
+        void petActorEl.offsetWidth;
+        petActorEl.classList.add(animClass);
+      }
+      return;
+    }
+  }
+
+  petCanvasEl?.classList.add('hidden');
   const rigCandidates = POSE_TO_RIG_IDS[poseKey];
   const canUseRig = rigReady && !customPet?.imageDataUrl && rigCandidates?.length > 0;
 
@@ -240,21 +269,21 @@ const interactionCtx = {
     const eatBarks = Math.random() > 0.45 ? 2 : 1;
     if (foodName === '雞肉') {
       // 雞肉：開心進食 + 高亢輕叫 1~2 聲 + 金色星星與雞肉特效（單一動作不快速切換）
-      setPose('greet', 'anim-eat', 'happy');
+      setPose('feedChicken', 'anim-eat', 'happy');
       soundManager.playEatBark(eatBarks);
       spawnParticles('🍗', 4);
       setTimeout(() => spawnParticles('✨', 4), 250);
       setSpeech(`${petName()} 聞到香噴噴的雞肉，眼睛亮晶晶地大口吃起來！`);
     } else if (foodName === '罐頭') {
       // 罐頭：瞇眼享受 + 高亢輕叫 1~2 聲 + 愛心與罐頭特效
-      setPose('pet', 'anim-eat', 'happy');
+      setPose('feedCan', 'anim-eat', 'happy');
       soundManager.playEatBark(eatBarks);
       spawnParticles('🥫', 3);
       setTimeout(() => spawnParticles('💛', 5), 220);
       setSpeech(`${petName()} 吃著香濃的罐頭，開心到連耳朵都在跟著晃動！`);
     } else {
       // 飼料：咔滋咔滋低頭進食 + 高亢輕叫 1~2 聲 + 飽足搖尾巴
-      setPose('walk', 'anim-eat', 'idle');
+      setPose('feedKibble', 'anim-eat', 'idle');
       soundManager.playEatBark(eatBarks);
       spawnParticles('🥣', 3);
       setTimeout(() => spawnParticles('✨', 3), 300);
@@ -267,7 +296,7 @@ const interactionCtx = {
     sleepChoicesEl.classList.add('hidden');
     machineState = 'interacting';
     movePetTo('waterBowl');
-    setPose('greet', 'anim-eat');
+    setPose('drink', 'anim-eat');
     waterRippleEl.classList.remove('hidden');
     setSpeech(`${petName()} 在鋼琴下的水碗邊喝水，水面泛起小小的波紋。`);
   },
@@ -317,6 +346,12 @@ const interactionCtx = {
     renderActionBar();
 
     if (sceneId === 'park') {
+      if (videoReady) {
+        videoManager.enqueueBackground([
+          ...POSE_TO_VIDEO_IDS.walk,
+          ...POSE_TO_VIDEO_IDS.ball
+        ]);
+      }
       movePetTo('center');
       setPose('walk', 'anim-greet');
       setSpeech(`來到公園了，${petName()} 在微風裡開心地張望。`);
@@ -650,12 +685,47 @@ if (customPet?.name) {
   customNameInput.value = customPet.name;
 }
 renderActionBar();
-loadAllRigManifest()
-  .then(async () => {
-    await loadRigById('17');
-    rigReady = true;
+
+// 註冊離線快取 Service Worker（加速影片二次載入）
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// 任何使用者點擊時確保影片正常播放（iOS 自動播放解鎖）
+document.addEventListener('pointerdown', () => {
+  videoPlayer?.resumeIfNeeded();
+}, { passive: true });
+
+// 分級預載：Tier 1 立即載入首屏與常用互動 -> Tier 2 背景預載全部 29 支影片
+videoManager
+  .init()
+  .then(async (manifest) => {
+    const tier1 = ['v01', 'v19', 'v17', 'v26', 'v07'];
+    await videoManager.loadVideo('v01');
+    videoReady = true;
     applyTimeAndGreeting(true);
+
+    await videoManager.preloadPriority(tier1);
+    const livingFirst = [
+      ...POSE_TO_VIDEO_IDS.sofa,
+      ...POSE_TO_VIDEO_IDS.nest,
+      ...POSE_TO_VIDEO_IDS.sleepSide,
+      ...POSE_TO_VIDEO_IDS.sleepCurl,
+      ...POSE_TO_VIDEO_IDS.belly,
+      ...POSE_TO_VIDEO_IDS.walk,
+      ...POSE_TO_VIDEO_IDS.ball,
+      ...Object.keys(manifest)
+    ];
+    videoManager.enqueueBackground([...new Set(livingFirst)]);
   })
   .catch(() => {
-    applyTimeAndGreeting(true);
+    loadAllRigManifest()
+      .then(async () => {
+        await loadRigById('17');
+        rigReady = true;
+        applyTimeAndGreeting(true);
+      })
+      .catch(() => {
+        applyTimeAndGreeting(true);
+      });
   });
