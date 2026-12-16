@@ -1,0 +1,258 @@
+{
+  "v01": {
+    "src": "./assets/videos/v01.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "greet",
+      "feedChicken"
+    ]
+  },
+  "v02": {
+    "src": "./assets/videos/v02.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "greet",
+      "sofa"
+    ]
+  },
+  "v03": {
+    "src": "./assets/videos/v03.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "sofa",
+      "pet"
+    ]
+  },
+  "v04": {
+    "src": "./assets/videos/v04.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "greet",
+      "sofa"
+    ]
+  },
+  "v05": {
+    "src": "./assets/videos/v05.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "greet",
+      "sofa"
+    ]
+  },
+  "v06": {
+    "src": "./assets/videos/v06.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "sofa",
+      "nest"
+    ]
+  },
+  "v07": {
+    "src": "./assets/videos/v07.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "pet",
+      "sofa"
+    ]
+  },
+  "v08": {
+    "src": "./assets/videos/v08.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "greet",
+      "sofa"
+    ]
+  },
+  "v09": {
+    "src": "./assets/videos/v09.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "greet",
+      "sofa"
+    ]
+  },
+  "v10": {
+    "src": "./assets/videos/v10.mp4",
+    "width": 480,
+    "height": 270,
+    "poses": [
+      "nest",
+      "sofa"
+    ]
+  },
+  "v11": {
+    "src": "./assets/videos/v11.mp4",
+    "width": 480,
+    "height": 270,
+    "poses": [
+      "ball"
+    ]
+  },
+  "v12": {
+    "src": "./assets/videos/v12.mp4",
+    "width": 480,
+    "height": 270,
+    "poses": [
+      "greet",
+      "sofa"
+    ]
+  },
+  "v13": {
+    "src": "./assets/videos/v13.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "walk"
+    ]
+  },
+  "v14": {
+    "src": "./assets/videos/v14.mp4",
+    "width": 480,
+    "height": 270,
+    "poses": [
+      "greet",
+      "sofa"
+    ]
+  },
+  "v15": {
+    "src": "./assets/videos/v15.mp4",
+    "width": 480,
+    "height": 270,
+    "poses": [
+      "greet",
+      "sofa"
+    ]
+  },
+  "v16": {
+    "src": "./assets/videos/v16.mp4",
+    "width": 480,
+    "height": 270,
+    "poses": [
+      "nest",
+      "sleepSide"
+    ]
+  },
+  "v17": {
+    "src": "./assets/videos/v17.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "feedKibble",
+      "drink",
+      "walk"
+    ]
+  },
+  "v18": {
+    "src": "./assets/videos/v18.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "nest",
+      "sofa"
+    ]
+  },
+  "v19": {
+    "src": "./assets/videos/v19.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "pet",
+      "feedCan"
+    ]
+  },
+  "v20": {
+    "src": "./assets/videos/v20.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "belly"
+    ]
+  },
+  "v21": {
+    "src": "./assets/videos/v21.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "greet",
+      "walk"
+    ]
+  },
+  "v22": {
+    "src": "./assets/videos/v22.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "walk"
+    ]
+  },
+  "v23": {
+    "src": "./assets/videos/v23.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "walk"
+    ]
+  },
+  "v24": {
+    "src": "./assets/videos/v24.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "sofa",
+      "pet"
+    ]
+  },
+  "v25": {
+    "src": "./assets/videos/v25.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "sofa",
+      "greet"
+    ]
+  },
+  "v26": {
+    "src": "./assets/videos/v26.mp4",
+    "width": 270,
+    "height": 480,
+    "poses": [
+      "greet",
+      "feedChicken",
+      "drink"
+    ]
+  },
+  "v27": {
+    "src": "./assets/videos/v27.mp4",
+    "width": 480,
+    "height": 270,
+    "poses": [
+      "sleepCurl"
+    ]
+  },
+  "v28": {
+    "src": "./assets/videos/v28.mp4",
+    "width": 480,
+    "height": 270,
+    "poses": [
+      "sleepSide"
+    ]
+  },
+  "v29": {
+    "src": "./assets/videos/v29.mp4",
+    "width": 480,
+    "height": 270,
+    "poses": [
+      "sleepSide",
+      "sleepCurl"
+    ]
+  }
+}
