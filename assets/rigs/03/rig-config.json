@@ -1,0 +1,27 @@
+{
+  "width": 640,
+  "height": 640,
+  "mode": "sideSleep",
+  "parts": [
+    {
+      "id": "torso",
+      "src": "./assets/rigs/03/rig-torso.webp",
+      "leftPct": 0,
+      "topPct": 12.81,
+      "widthPct": 71.41,
+      "heightPct": 78.59,
+      "origin": "50% 80%",
+      "zIndex": 2
+    },
+    {
+      "id": "head",
+      "src": "./assets/rigs/03/rig-head.webp",
+      "leftPct": 44.69,
+      "topPct": 8.75,
+      "widthPct": 54.53,
+      "heightPct": 59.53,
+      "origin": "25% 75%",
+      "zIndex": 4
+    }
+  ]
+}

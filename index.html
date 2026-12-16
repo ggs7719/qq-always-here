@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QQ一直都在</title>
+  <script type="module" crossorigin src="./assets/index-SfTy1-xM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C50yeVOU.css">
+</head>
+<body>
+  <!-- 手機直向溫馨提示（不遮擋遊戲畫面，可關閉或轉橫向） -->
+  <div id="portrait-guard" class="portrait-guard" role="status">
+    <span>📱 建議將手機轉為橫向，畫面更完整喔！</span>
+    <button id="dismiss-portrait-btn" class="portrait-dismiss" type="button" aria-label="關閉提示">✕</button>
+  </div>
+  <div id="app" class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-stack">
+          <span class="brand-title" id="game-title">QQ一直都在</span>
+          <span class="version-badge" id="version-badge"></span>
+        </div>
+        <span class="time-badge" id="time-badge">清醒日常</span>
+      </div>
+      <div class="top-controls">
+        <button id="time-menu-btn" class="icon-text-btn" type="button" aria-expanded="false" title="切換時段預覽">
+          <span>🕒</span>
+          <span>時段</span>
+        </button>
+        <button id="mute-btn" class="icon-text-btn" aria-pressed="false" title="切換聲音">
+          <span id="mute-icon">🔊</span>
+          <span id="mute-label">聲音開啟</span>
+        </button>
+        <button id="fullscreen-btn" class="icon-text-btn" aria-pressed="false" title="切換全螢幕">
+          <span id="fullscreen-icon">⛶</span>
+          <span id="fullscreen-label">全螢幕</span>
+        </button>
+        <button id="feedback-btn" class="icon-text-btn" type="button" title="留下改善意見">
+          <span>💬</span>
+          <span>意見反饋</span>
+        </button>
+      </div>
+      <div id="time-drawer" class="time-drawer hidden">
+        <div class="time-preview-group" role="group" aria-label="時間預覽切換">
+          <button class="chip-btn active" data-time-mode="auto">現在</button>
+          <button class="chip-btn" data-time-mode="day">白天</button>
+          <button class="chip-btn" data-time-mode="nap">午睡</button>
+          <button class="chip-btn" data-time-mode="night">夜晚</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div id="stage" class="stage lighting-day">
+        <img id="scene-bg" class="scene-bg" src="./assets/bg-living.webp" alt="客廳背景" />
+        <div class="lighting-overlay" id="lighting-overlay"></div>
+
+        <!-- 公園遠景小狗（柔和低飽和度、不搶戲） -->
+        <div id="other-dog" class="other-dog hidden" aria-hidden="true">
+          <svg viewBox="0 0 160 124" width="138" height="106">
+            <ellipse cx="82" cy="110" rx="44" ry="10" fill="rgba(0,0,0,0.16)"/>
+            <path d="M116 70 Q138 48 132 36" fill="none" stroke="#9B8570" stroke-width="11" stroke-linecap="round"/>
+            <rect x="50" y="60" width="66" height="34" rx="16" fill="#A8927C"/>
+            <rect x="56" y="82" width="12" height="24" rx="6" fill="#8F7964"/>
+            <rect x="98" y="82" width="12" height="24" rx="6" fill="#8F7964"/>
+            <path d="M50 61 Q59 68 68 61" fill="none" stroke="#B66F62" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="48" cy="44" r="24" fill="#B49D86"/>
+            <ellipse cx="62" cy="42" rx="9" ry="16" transform="rotate(-12 62 42)" fill="#7D6753"/>
+            <ellipse cx="32" cy="40" rx="8" ry="14" transform="rotate(14 32 40)" fill="#7D6753"/>
+            <circle cx="41" cy="40" r="3.4" fill="#2E231A"/>
+            <ellipse cx="33" cy="48" rx="4.6" ry="3.2" fill="#2E231A"/>
+          </svg>
+        </div>
+
+        <!-- 小球（拋接球動畫） -->
+        <div id="toy-ball" class="toy-ball hidden" aria-hidden="true">⚽</div>
+
+        <!-- 水波紋（喝水動畫） -->
+        <div id="water-ripple" class="water-ripple hidden" aria-hidden="true"></div>
+
+        <!-- QQ 主體（真實照片貼紙 / 2D 照片骨架） -->
+        <button id="pet-actor" class="pet-actor anim-greet" type="button" aria-label="摸摸 QQ">
+          <img id="pet-img" class="pet-img" src="./assets/pose_greet_2.webp" alt="QQ" draggable="false" />
+          <div id="pet-rig" class="pet-rig hidden" aria-hidden="true"></div>
+          <div id="zzz-indicator" class="zzz-indicator hidden">Zzz</div>
+          <div id="hearts-layer" class="hearts-layer"></div>
+        </button>
+
+        <!-- 對話泡泡 -->
+        <div id="speech-bubble" class="speech-bubble" role="status" aria-live="polite">
+          汪！QQ 跑過來迎接你，親切地叫。
+        </div>
+
+        <!-- 睡覺三選浮層 -->
+        <div id="sleep-choices" class="sleep-choices hidden">
+          <button class="choice-btn" data-sleep-action="watch">👀 安靜看牠睡</button>
+          <button class="choice-btn" data-sleep-action="pet">🤍 輕輕摸牠</button>
+          <button class="choice-btn" data-sleep-action="wake">☀️ 叫醒陪玩</button>
+        </div>
+
+        <!-- 子選單（餵食三選 / 撫摸二選） -->
+        <div id="sub-menu" class="sub-menu hidden"></div>
+      </div>
+    </main>
+
+    <nav id="action-bar" class="action-bar" aria-label="互動選單"></nav>
+
+    <!-- 回憶角落與更換寵物彈窗 -->
+    <div id="memory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="memory-title">回憶角落</h2>
+          <button id="close-memory-btn" class="close-btn" type="button">關閉</button>
+        </div>
+        <div class="modal-body">
+          <section class="memory-gallery-section">
+            <p class="section-hint">點選照片可以放大觀看，這裡只有 QQ 的樣子。</p>
+            <div id="memory-grid" class="memory-grid"></div>
+          </section>
+
+          <hr class="divider" />
+
+          <section class="custom-pet-section">
+            <h3>換成自己的毛孩</h3>
+            <p class="privacy-note">
+              🔒 <strong>隱私說明：</strong>您上傳的照片與名字<strong>只會儲存在您自己的瀏覽器中</strong>（localStorage），不會上傳到任何伺服器。
+            </p>
+            <div class="custom-form">
+              <label class="field">
+                <span>毛孩名字</span>
+                <input id="custom-name-input" type="text" maxlength="16" placeholder="例如：小花、豆豆" />
+              </label>
+              <label class="field">
+                <span>上傳照片（1 張起即可遊玩）</span>
+                <input id="custom-photo-input" type="file" accept="image/*" />
+              </label>
+              <div class="custom-actions">
+                <button id="save-custom-btn" class="primary-btn" type="button">套用我的毛孩</button>
+                <button id="reset-qq-btn" class="secondary-btn" type="button">一鍵回到 QQ</button>
+              </div>
+              <p id="custom-status" class="custom-status"></p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 意見反饋表單彈窗（內嵌 Google 表單，免登入即可回覆） -->
+    <div id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 id="feedback-title">💬 意見反饋與建議</h2>
+          <div class="modal-header-actions">
+            <a
+              id="feedback-open-new"
+              class="close-btn"
+              href="https://docs.google.com/forms/d/e/1FAIpQLSek-XjLHnjdW5L3wsfuQlNatMXX9cE1QGi5xVgn-LuXwcVdEA/viewform"
+              target="_blank"
+              rel="noopener"
+            >另開視窗 ↗</a>
+            <button id="close-feedback-btn" class="close-btn" type="button">關閉</button>
+          </div>
+        </div>
+        <div class="modal-body modal-body-form">
+          <iframe
+            id="feedback-iframe"
+            class="feedback-iframe"
+            title="QQ一直都在 意見反饋表單"
+            src="https://docs.google.com/forms/d/e/1FAIpQLSek-XjLHnjdW5L3wsfuQlNatMXX9cE1QGi5xVgn-LuXwcVdEA/viewform?embedded=true"
+            loading="lazy"
+          >載入中…</iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- 放大看圖燈箱 -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+      <div class="lightbox-inner">
+        <img id="lightbox-img" src="" alt="" />
+        <p id="lightbox-caption"></p>
+        <button id="close-lightbox-btn" class="primary-btn" type="button">回到相簿</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
