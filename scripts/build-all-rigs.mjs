@@ -30,7 +30,7 @@ const TARGETS = [
   { id: '18', file: '18_9883D47A_bee.png', mode: 'upright' },
   { id: '19', file: '19_9ACD6E4A_toy.png', mode: 'lying' },
   { id: '21', file: '21_C03CA376_bandana.png', mode: 'lying' },
-  { id: '22', file: '22_CAD2B8F1_outdoor.png', mode: 'upright' },
+  { id: '22', file: '22_CAD2B8F1_outdoor.png', mode: 'standLeft' },
   { id: '23', file: '23_CDB68389_ball.png', mode: 'standLeft' },
   { id: '24', file: '24_D171D2B6_sit_floor.png', mode: 'upright' },
   { id: '25', file: '25_EBAF570D_stretch.png', mode: 'lying' },
@@ -127,11 +127,11 @@ async function buildRig(target) {
       { id: 'head', box: clampBox(bx + bw * 0.45, by, bw * 0.55, bh * 0.72, W, H), origin: '25% 75%', zIndex: 4 }
     ];
   } else if (target.mode === 'standLeft') {
-    // 頭在左側、身體與尾巴在右側（如 23_CDB68389_ball）
+    // 頭在左側、身體與尾巴在右側（如 22_CAD2B8F1_outdoor、23_CDB68389_ball）
     partDefs = [
-      { id: 'tail', box: clampBox(bx + bw * 0.78, by + bh * 0.15, bw * 0.22, bh * 0.34, W, H), origin: '15% 75%', zIndex: 1 },
-      { id: 'torso', box: clampBox(bx + bw * 0.22, by + bh * 0.18, bw * 0.72, bh * 0.82, W, H), origin: '50% 95%', zIndex: 2 },
-      { id: 'head', box: clampBox(bx, by, bw * 0.54, bh * 0.72, W, H), origin: '72% 65%', zIndex: 4 }
+      { id: 'tail', box: clampBox(bx + bw * 0.78, by + bh * 0.22, bw * 0.22, bh * 0.34, W, H), origin: '15% 75%', zIndex: 1 },
+      { id: 'torso', box: clampBox(bx + bw * 0.04, by + bh * 0.18, bw * 0.90, bh * 0.82, W, H), origin: '50% 95%', zIndex: 2 },
+      { id: 'head', box: clampBox(bx, by, bw * 0.54, bh * 0.62, W, H), origin: '72% 65%', zIndex: 4 }
     ];
   } else {
     partDefs = [
@@ -166,6 +166,16 @@ async function buildRig(target) {
 
 async function main() {
   await mkdir(RIGS_DIR, { recursive: true });
+  const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+  const onlyId = onlyArg ? onlyArg.slice('--only='.length) : null;
+  if (onlyId) {
+    const t = TARGETS.find((item) => item.id === onlyId);
+    if (!t) throw new Error(`Unknown rig id: ${onlyId}`);
+    await buildRig(t);
+    console.log(`Done! Rebuilt rig ${onlyId}.`);
+    return;
+  }
+
   const manifest = {};
   for (const t of TARGETS) {
     const res = await buildRig(t);
