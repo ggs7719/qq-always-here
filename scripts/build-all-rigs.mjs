@@ -5,13 +5,16 @@ import sharp from 'sharp';
 
 const REVIEW_DIR = fileURLToPath(new URL('../qq-cutouts-review/', import.meta.url));
 const RIGS_DIR = fileURLToPath(new URL('../public/assets/rigs/', import.meta.url));
-const EXISTING_17_DIR = fileURLToPath(new URL('../public/assets/rig/', import.meta.url));
+const BALL_OUT = fileURLToPath(new URL('../public/assets/pose_ball.webp', import.meta.url));
 
 const TARGETS = [
   { id: '01', file: '01_IMG_5581_walk.png', mode: 'upright' },
+  { id: '02', file: '02_IMG_5582_sleep_paw.png', mode: 'sideSleep' },
   { id: '03', file: '03_IMG_5583_sleep_side.png', mode: 'sideSleep' },
   { id: '04', file: '04_IMG_5584_smile.png', mode: 'upright' },
   { id: '05', file: '05_003154EE_leash.png', mode: 'upright' },
+  { id: '06', file: '06_084D6755_puppy.png', mode: 'upright' },
+  { id: '07', file: '07_08C2546E_closeup.png', mode: 'upright' },
   { id: '08', file: '08_1797F8B4_held.png', mode: 'upright' },
   { id: '09a', file: '09a_1D18001F_sofa_sit.png', mode: 'upright' },
   { id: '09b', file: '09b_1D18001F_sofa_lie.png', mode: 'lying' },
@@ -20,11 +23,19 @@ const TARGETS = [
   { id: '10', file: '10_30E85894_rest.png', mode: 'lying' },
   { id: '11', file: '11_3E75B0A3_donut.png', mode: 'upright' },
   { id: '12', file: '12_4F18328C_belly.png', mode: 'upright' },
+  { id: '13', file: '13_559E45C2_car.png', mode: 'upright' },
+  { id: '14', file: '14_60ED6A03_table.png', mode: 'upright' },
+  { id: '16', file: '16_858A9C1C_red_stand.png', mode: 'upright' },
   { id: '17', file: '17_8F6D6A6D_pet_squint.png', mode: 'keep17' },
-  { id: '20', file: '20_BF229423_blanket_rest.png', mode: 'lying' },
+  { id: '18', file: '18_9883D47A_bee.png', mode: 'upright' },
+  { id: '19', file: '19_9ACD6E4A_toy.png', mode: 'lying' },
+  { id: '21', file: '21_C03CA376_bandana.png', mode: 'lying' },
   { id: '22', file: '22_CAD2B8F1_outdoor.png', mode: 'upright' },
+  { id: '23', file: '23_CDB68389_ball.png', mode: 'standLeft' },
   { id: '24', file: '24_D171D2B6_sit_floor.png', mode: 'upright' },
-  { id: '26a', file: '26a_FD7CC202_bowtie_sit.png', mode: 'upright' }
+  { id: '25', file: '25_EBAF570D_stretch.png', mode: 'lying' },
+  { id: '26a', file: '26a_FD7CC202_bowtie_sit.png', mode: 'upright' },
+  { id: '26b', file: '26b_FD7CC202_bowtie_salon.png', mode: 'upright' }
 ];
 
 async function findAlphaBounds(pngBuf, width, height) {
@@ -67,7 +78,7 @@ async function slicePart(srcBuf, box, outPath, featherPx = 8) {
 
   await sharp(cropped)
     .composite([{ input: maskBuf, blend: 'dest-in' }])
-    .webp({ quality: 88, alphaQuality: 92 })
+    .webp({ quality: 86, alphaQuality: 90 })
     .toFile(outPath);
 
   return { left, top, width, height };
@@ -83,7 +94,6 @@ function clampBox(left, top, width, height, maxW, maxH) {
 
 async function buildRig(target) {
   if (target.mode === 'keep17') {
-    // Keep the existing hand-tuned 17 rig intact at ./assets/rig/rig-config.json
     return { id: '17', configUrl: './assets/rig/rig-config.json' };
   }
 
@@ -92,7 +102,7 @@ async function buildRig(target) {
 
   const srcPath = join(REVIEW_DIR, target.file);
   const baseBuf = await sharp(srcPath)
-    .resize({ width: 720, height: 720, fit: 'inside', withoutEnlargement: true })
+    .resize({ width: 640, height: 640, fit: 'inside', withoutEnlargement: true })
     .ensureAlpha()
     .png()
     .toBuffer();
@@ -116,8 +126,14 @@ async function buildRig(target) {
       { id: 'torso', box: clampBox(bx, by + bh * 0.05, bw * 0.72, bh * 0.95, W, H), origin: '50% 80%', zIndex: 2 },
       { id: 'head', box: clampBox(bx + bw * 0.45, by, bw * 0.55, bh * 0.72, W, H), origin: '25% 75%', zIndex: 4 }
     ];
+  } else if (target.mode === 'standLeft') {
+    // 頭在左側、身體與尾巴在右側（如 23_CDB68389_ball）
+    partDefs = [
+      { id: 'tail', box: clampBox(bx + bw * 0.78, by + bh * 0.15, bw * 0.22, bh * 0.34, W, H), origin: '15% 75%', zIndex: 1 },
+      { id: 'torso', box: clampBox(bx + bw * 0.22, by + bh * 0.18, bw * 0.72, bh * 0.82, W, H), origin: '50% 95%', zIndex: 2 },
+      { id: 'head', box: clampBox(bx, by, bw * 0.54, bh * 0.72, W, H), origin: '72% 65%', zIndex: 4 }
+    ];
   } else {
-    // lying / resting
     partDefs = [
       { id: 'torso', box: clampBox(bx, by + bh * 0.22, bw, bh * 0.78, W, H), origin: '50% 85%', zIndex: 2 },
       { id: 'earL', box: clampBox(bx + bw * 0.04, by + bh * 0.04, bw * 0.32, bh * 0.35, W, H), origin: '82% 22%', zIndex: 3 },
@@ -156,7 +172,15 @@ async function main() {
     manifest[res.id] = res.configUrl;
   }
   await writeFile(join(RIGS_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2));
-  console.log(`Done! Built ${TARGETS.length} 2D photo rigs.`);
+
+  // 同步將原圖完整去背的 23_CDB68389_ball.png 更新至 pose_ball.webp
+  await sharp(join(REVIEW_DIR, '23_CDB68389_ball.png'))
+    .trim()
+    .resize({ width: 520, height: 520, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 88, alphaQuality: 92 })
+    .toFile(BALL_OUT);
+
+  console.log(`Done! Built ${TARGETS.length} 2D photo rigs & updated pose_ball.webp.`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

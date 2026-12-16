@@ -2,13 +2,14 @@ const rigCache = new Map();
 let manifestCache = null;
 
 export const POSE_TO_RIG_IDS = {
-  greet: ['04', '05', '09a', '12', '24', '26a'],
-  sofa: ['09a', '09b', '09c', '09d', '11', '20'],
-  nest: ['09b', '10', '20'],
+  greet: ['04', '05', '06', '07', '09a', '12', '13', '16', '18', '24', '26a', '26b'],
+  sofa: ['06', '07', '09a', '09b', '09c', '09d', '11', '13', '14', '18', '21', '25', '26a', '26b'],
+  nest: ['09b', '10', '19', '21', '25'],
   pet: ['17', '08'],
   belly: ['12'],
-  sleepSide: ['03'],
-  walk: ['01', '05', '22']
+  sleepSide: ['02', '03'],
+  ball: ['23'],
+  walk: ['01', '05', '09c', '22']
 };
 
 export async function loadAllRigManifest() {
