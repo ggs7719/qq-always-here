@@ -686,8 +686,13 @@ body.immersive-fs .top-bar {
 body.immersive-fs .app-shell {
   max-width: 100%;
   height: 100dvh;
-  padding: 4px 8px 6px;
-  gap: 4px;
+  padding: 0;
+}
+
+body.ios-bar-collapse {
+  height: auto;
+  min-height: calc(100vh + 2px);
+  overflow-y: auto;
 }
 
 body.immersive-fs .stage {

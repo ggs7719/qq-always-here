@@ -516,15 +516,17 @@ function syncFullscreenUi() {
 if (fullscreenBtn) {
   fullscreenBtn.addEventListener('click', async () => {
     soundManager.unlock();
-    const req =
-      document.documentElement.requestFullscreen ||
-      document.documentElement.webkitRequestFullscreen;
+    const target = document.documentElement;
+    const fsEnabled =
+      document.fullscreenEnabled !== false &&
+      document.webkitFullscreenEnabled !== false;
+    const req = target.requestFullscreen || target.webkitRequestFullscreen;
     const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 
-    if (req) {
+    if (fsEnabled && req) {
       try {
         if (!isNativeFs) {
-          await req.call(document.documentElement);
+          await req.call(target, { navigationUI: 'hide' });
           screen.orientation?.lock?.('landscape').catch(() => {});
           return;
         }
@@ -532,16 +534,29 @@ if (fullscreenBtn) {
         await exit.call(document);
         return;
       } catch {
-        // Fallback to immersive-fs below
+        // Fallback to immersive-fs below (e.g. iOS Safari)
       }
     }
 
-    // iOS Safari（如 iPhone 17 Pro）不支援標準 Fullscreen API，改用擬真滿版模式
+    // iOS Safari 不支援標準 Fullscreen API，改用擬真滿版並觸發網址列收合
     const nextImmersive = !document.body.classList.contains('immersive-fs');
     document.body.classList.toggle('immersive-fs', nextImmersive);
     syncFullscreenUi();
     if (nextImmersive) {
-      setSpeech('已開啟滿版模式！（若要完全隱藏 Safari 網址列，可點分享鈕 →「加入主畫面」）');
+      document.body.classList.add('ios-bar-collapse');
+      requestAnimationFrame(() => {
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          document.body.classList.remove('ios-bar-collapse');
+        }, 350);
+      });
+      const isStandalone =
+        window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: standalone)').matches;
+      if (!isStandalone) {
+        setSpeech('已切換滿版！若 iPhone Safari 仍顯示網址列，請點分享 →「加入主畫面」即可完全隱藏。');
+      }
     }
   });
   document.addEventListener('fullscreenchange', syncFullscreenUi);
