@@ -1,0 +1,9 @@
+{
+  "name": "QQ一直都在",
+  "short_name": "QQ一直都在",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#f6efe4",
+  "theme_color": "#f6efe4"
+}
