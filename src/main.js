@@ -15,8 +15,8 @@ import {
   createParkActions
 } from './interactions.js';
 import {
-  loadAllRigManifest,
-  loadRigById,
+  getRigById,
+  preloadRigImages,
   POSE_TO_RIG_IDS,
   renderPhotoRig,
   setRigAnimation
@@ -73,7 +73,7 @@ let timeOverride = 'auto';
 let machineState = 'awake'; // awake | nap | night | interacting
 let customPet = loadCustomPet();
 let companionTimer = null;
-let rigReady = false;
+const rigReady = true;
 
 function petName() {
   return getPetDisplayName(customPet);
@@ -85,11 +85,11 @@ async function setPose(poseKey, animClass = 'anim-breathe', rigMode = 'idle') {
 
   if (canUseRig) {
     const chosenId = pickRandom(rigCandidates);
-    const cfg = await loadRigById(chosenId);
+    const cfg = getRigById(chosenId);
     if (cfg) {
+      await renderPhotoRig(petRigEl, cfg);
       petImgEl.classList.add('hidden');
       petRigEl.classList.remove('hidden');
-      renderPhotoRig(petRigEl, cfg);
       setRigAnimation(petRigEl, rigMode);
       petActorEl.classList.remove('custom-sticker');
     }
@@ -629,7 +629,7 @@ resetQqBtn.addEventListener('click', () => {
   applyTimeAndGreeting(true);
 });
 
-// Init
+// Init（同步載入內嵌骨架清單，無需等待額外 JSON 請求）
 if (versionBadgeEl) {
   versionBadgeEl.textContent = `v${__APP_VERSION__} (${__BUILD_SERIAL__})`;
 }
@@ -638,12 +638,13 @@ if (customPet?.name) {
   customNameInput.value = customPet.name;
 }
 renderActionBar();
-loadAllRigManifest()
-  .then(async () => {
-    await loadRigById('17');
-    rigReady = true;
-    applyTimeAndGreeting(true);
-  })
-  .catch(() => {
-    applyTimeAndGreeting(true);
+applyTimeAndGreeting(true);
+
+// 閒置時預載公園背景與常用骨架，切換場景更即時
+setTimeout(() => {
+  ['./assets/bg-park.webp', './assets/pose_sleep_curl.webp'].forEach((src) => {
+    const img = new Image();
+    img.src = src;
   });
+  ['04', '09a', '17', '23', '03', '12'].forEach(preloadRigImages);
+}, 500);
