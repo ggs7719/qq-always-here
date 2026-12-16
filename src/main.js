@@ -239,15 +239,12 @@ const interactionCtx = {
 
     const eatBarks = Math.random() > 0.45 ? 2 : 1;
     if (foodName === '雞肉') {
-      // 雞肉：興奮跳躍 + 高亢輕叫 1~2 聲 + 金色星星與雞肉特效
-      setPose('greet', 'anim-greet', 'happy');
+      // 雞肉：開心進食 + 高亢輕叫 1~2 聲 + 金色星星與雞肉特效（單一動作不快速切換）
+      setPose('greet', 'anim-eat', 'happy');
       soundManager.playEatBark(eatBarks);
       spawnParticles('🍗', 4);
       setTimeout(() => spawnParticles('✨', 4), 250);
       setSpeech(`${petName()} 聞到香噴噴的雞肉，眼睛亮晶晶地大口吃起來！`);
-      setTimeout(() => {
-        if (machineState === 'interacting') setPose('greet', 'anim-eat', 'happy');
-      }, 950);
     } else if (foodName === '罐頭') {
       // 罐頭：瞇眼享受 + 高亢輕叫 1~2 聲 + 愛心與罐頭特效
       setPose('pet', 'anim-eat', 'happy');
@@ -306,7 +303,7 @@ const interactionCtx = {
       onSofa = !onSofa;
     };
     rotateSpot();
-    companionTimer = setInterval(rotateSpot, 7000);
+    companionTimer = setInterval(rotateSpot, 7500);
   },
   goToScene(sceneId) {
     clearTimersAndEffects();

@@ -54,7 +54,7 @@ export const SCENES = {
   park: {
     id: 'park',
     name: '公園',
-    bg: './assets/bg-park.webp',
+    bg: './assets/bg-park.webp?v=0.1.10',
     anchors: {
       center: { x: 50, y: 84, scale: 0.96 },
       walkLeft: { x: 25, y: 86, scale: 0.92 },
