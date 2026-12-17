@@ -1,4 +1,4 @@
-const VIDEO_CACHE = 'qq-videos-v1';
+const VIDEO_CACHE = 'qq-videos-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
