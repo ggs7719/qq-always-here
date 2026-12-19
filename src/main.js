@@ -678,7 +678,19 @@ resetQqBtn.addEventListener('click', () => {
 
 // Init
 if (versionBadgeEl) {
-  versionBadgeEl.textContent = `v${__APP_VERSION__} (${__BUILD_SERIAL__})`;
+  versionBadgeEl.textContent = '';
+  versionBadgeEl.style.display = 'none';
+  fetch('./version.json', { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (data?.version) {
+        versionBadgeEl.textContent = String(data.version);
+        versionBadgeEl.style.display = '';
+      }
+    })
+    .catch(() => {
+      // 讀不到 version.json 時保持隱藏
+    });
 }
 if (customPet?.name) {
   gameTitleEl.textContent = `${petName()}一直都在`;
